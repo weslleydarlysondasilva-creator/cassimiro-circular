@@ -34,9 +34,14 @@ AUDITORIA TERRITORIAL DO MAPA — 17/11/2026
 
 CONTADOR DE IMPACTO — VERSÃO 8.0
 - A tela inicial apresenta uma faixa de impacto digital com o total público de visitas.
-- Cada navegador registra apenas uma nova visita, evitando somar novamente a cada atualização.
+- Cada abertura ou recarregamento da página registra uma nova visualização.
 - O total permanece salvo externamente e continua sendo exibido quando o aplicativo é fechado.
 - Se o serviço estiver temporariamente indisponível, o último total conhecido é mostrado.
+
+VISUALIZAÇÕES — VERSÃO 10.0
+- O indicador passou a exibir visualizações do aplicativo, em vez de estimar pessoas únicas.
+- A mesma pessoa pode gerar mais de uma visualização ao retornar ou atualizar a página.
+- O ícone e os textos da faixa de impacto foram atualizados para comunicar essa métrica com clareza.
 
 CASSI EXPLICA — VERSÃO 9.0
 - A aba Aprenda foi totalmente redesenhada com o mascote Cassi integrado ao conteúdo.

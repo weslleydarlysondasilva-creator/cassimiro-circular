@@ -11,7 +11,7 @@
   <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png">
   <link rel="preconnect" href="https://unpkg.com">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
-  <link rel="stylesheet" href="./styles.css?v=9.0">
+  <link rel="stylesheet" href="./styles.css?v=10.0">
 </head>
 <body>
   <svg class="svg-sprite" aria-hidden="true">
@@ -21,6 +21,7 @@
     <symbol id="i-guide" viewBox="0 0 24 24"><path d="M5 3h14a2 2 0 0 1 2 2v16l-5-3-4 3-4-3-5 3V5a2 2 0 0 1 2-2zM8 8h8M8 12h6"/></symbol>
     <symbol id="i-learn" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5zM4 5.5v14M8 7h8M8 11h6"/></symbol>
     <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
     <symbol id="i-location" viewBox="0 0 24 24"><path d="M12 22s7-6 7-13a7 7 0 1 0-14 0c0 7 7 13 7 13zM12 11a2 2 0 1 0 0-4 2 2 0 0 0 0 4z"/></symbol>
     <symbol id="i-phone" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M10 5h4M11 18h2"/></symbol>
     <symbol id="i-cable" viewBox="0 0 24 24"><path d="M6 3v5a4 4 0 0 0 4 4h4a4 4 0 0 1 4 4v5M3 3h6M15 21h6M5 1v4M7 1v4M17 19v4M19 19v4"/></symbol>
@@ -86,12 +87,12 @@
           </div>
 
           <aside class="visitor-pulse" aria-labelledby="visitorPulseTitle">
-            <span class="visitor-orbit" aria-hidden="true"><i></i><svg><use href="#i-users"></use></svg></span>
+            <span class="visitor-orbit" aria-hidden="true"><i></i><svg><use href="#i-eye"></use></svg></span>
             <div class="visitor-copy">
               <span class="visitor-eyebrow" id="visitorPulseTitle">IMPACTO DIGITAL</span>
-              <div class="visitor-total"><strong id="visitorCount" aria-live="polite">—</strong><span>pessoas já visitaram<br>nosso app</span></div>
+              <div class="visitor-total"><strong id="visitorCount" aria-live="polite">—</strong><span>visualizações<br>do nosso app</span></div>
             </div>
-            <p>Cada visita fortalece uma rede mais consciente para o descarte eletrônico em Petrolina.</p>
+            <p>Cada abertura desta página amplia o alcance da educação ambiental e fortalece o descarte eletrônico consciente em Petrolina.</p>
             <span class="visitor-status"><i></i><span id="visitorStatus">Carregando contagem pública…</span></span>
           </aside>
 
@@ -249,6 +250,6 @@
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <noscript>Ative o JavaScript para visualizar o mapa e navegar pelo aplicativo.</noscript>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
-  <script src="./app.js?v=9.0"></script>
+  <script src="./app.js?v=10.0"></script>
 </body>
 </html>

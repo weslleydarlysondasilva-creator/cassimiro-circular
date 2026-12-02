@@ -160,7 +160,6 @@ const markers = new Map();
 
 const visitorCounter = {
   key: 'cassimiro_circular_erefemac_tcf_2026_v1_9b',
-  registeredKey: 'cassimiro-visitor-registered-v1',
   cachedKey: 'cassimiro-visitor-count-v1',
   baseUrl: 'https://countapi.mileshilliard.com/api/v1'
 };
@@ -179,7 +178,7 @@ function renderVisitorCount(value) {
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const formatter = new Intl.NumberFormat('pt-BR');
   const target = Math.max(0, Math.floor(value));
-  element.setAttribute('aria-label', `${formatter.format(target)} pessoas já visitaram nosso aplicativo`);
+  element.setAttribute('aria-label', `${formatter.format(target)} visualizações do nosso aplicativo`);
   if (reducedMotion || target === 0) {
     element.textContent = formatter.format(target);
     return;
@@ -202,7 +201,6 @@ async function updateVisitorCounter() {
   if (!countElement || !statusElement) return;
 
   const isPreview = ['localhost', '127.0.0.1'].includes(location.hostname);
-  const alreadyRegistered = readLocalValue(visitorCounter.registeredKey) === 'yes';
   const cachedCount = Number(readLocalValue(visitorCounter.cachedKey));
 
   if (isPreview) {
@@ -211,17 +209,16 @@ async function updateVisitorCounter() {
     return;
   }
 
-  const action = alreadyRegistered ? 'get' : 'hit';
   try {
-    const response = await fetch(`${visitorCounter.baseUrl}/${action}/${visitorCounter.key}`, { cache: 'no-store' });
+    // Cada carregamento completo da página representa uma nova visualização.
+    const response = await fetch(`${visitorCounter.baseUrl}/hit/${visitorCounter.key}`, { cache: 'no-store' });
     if (!response.ok) throw new Error('Contador indisponível');
     const data = await response.json();
     const value = Number(data.value);
     if (!Number.isFinite(value)) throw new Error('Resposta inválida');
-    if (!alreadyRegistered) writeLocalValue(visitorCounter.registeredKey, 'yes');
     writeLocalValue(visitorCounter.cachedKey, String(value));
     renderVisitorCount(value);
-    statusElement.textContent = alreadyRegistered ? 'Contagem pública • uma vez por navegador' : 'Visita registrada • uma vez por navegador';
+    statusElement.textContent = 'Visualização registrada agora';
   } catch {
     if (Number.isFinite(cachedCount)) renderVisitorCount(cachedCount);
     else countElement.textContent = '—';
