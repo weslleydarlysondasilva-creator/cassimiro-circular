@@ -43,6 +43,29 @@ VISUALIZAÇÕES — VERSÃO 10.0
 - A mesma pessoa pode gerar mais de uma visualização ao retornar ou atualizar a página.
 - O ícone e os textos da faixa de impacto foram atualizados para comunicar essa métrica com clareza.
 
+APRENDA INTERATIVO — VERSÃO 11.0
+- A área Cassi Explica passou de quatro para seis guias educativos.
+- Novos ícones vetoriais foram adicionados para privacidade, reparo, meio ambiente, equipamentos, iluminação e conquistas.
+- O seletor Destino Certo orienta o descarte de seis tipos de resíduos eletrônicos.
+- A trilha da economia circular apresenta as etapas reduzir, reparar, reutilizar e reciclar.
+- As perguntas frequentes agora podem ser pesquisadas por palavra.
+- O quiz foi ampliado para oito situações, com três alternativas, sequência de acertos, recorde salvo no aparelho e resultado compartilhável.
+
+MEU DESCARTE — VERSÃO 12.0
+- O usuário pode montar uma lista com oito categorias de resíduos e informar as quantidades.
+- A lista apresenta automaticamente o total de itens, as categorias escolhidas e cuidados personalizados.
+- Os dados ficam salvos no próprio aparelho, sem exigir cadastro ou envio de informações pessoais.
+- A lista pode ser compartilhada e oferece acesso direto ao mapa de pontos de coleta.
+- O layout foi preparado para computadores e celulares, com controles acessíveis para adicionar e retirar itens.
+
+MAPA INTELIGENTE — VERSÃO 13.0
+- A lista Meu descarte pode ser aplicada ao mapa para priorizar pontos compatíveis com os materiais selecionados.
+- Os locais podem ser ordenados por recomendação, distância ou ordem alfabética.
+- Ao permitir a localização, o aplicativo destaca o ponto mais próximo e informa a distância aproximada em linha reta.
+- Cada cartão mostra compatibilidade com a lista, situação de verificação, materiais aceitos e cuidados necessários.
+- Todos os pontos podem ser compartilhados com endereço, materiais recebidos e link de rota.
+- O mapa mantém filtros por categoria, busca por bairro ou material e rotas para Google Maps e Mapas no iPhone.
+
 CASSI EXPLICA — VERSÃO 9.0
 - A aba Aprenda foi totalmente redesenhada com o mascote Cassi integrado ao conteúdo.
 - A imagem do mascote foi otimizada em WebP para manter alta qualidade com carregamento rápido.

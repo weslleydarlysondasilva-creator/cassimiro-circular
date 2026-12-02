@@ -11,7 +11,7 @@
   <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png">
   <link rel="preconnect" href="https://unpkg.com">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
-  <link rel="stylesheet" href="./styles.css?v=10.0">
+  <link rel="stylesheet" href="./styles.css?v=13.0">
 </head>
 <body>
   <svg class="svg-sprite" aria-hidden="true">
@@ -37,6 +37,17 @@
     <symbol id="i-share" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.5 6.8-4M8.6 13.5l6.8 4"/></symbol>
     <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/></symbol>
     <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 20 6v5c0 5.2-3.4 8.5-8 10-4.6-1.5-8-4.8-8-10V6zM9 12l2 2 4-5"/></symbol>
+    <symbol id="i-tools" viewBox="0 0 24 24"><path d="m14 6 4-4 4 4-4 4M16 8 8 16M7 14l3 3-4 4H3v-3zM3 4h6l2 2-3 3-2-2H3z"/></symbol>
+    <symbol id="i-leaf" viewBox="0 0 24 24"><path d="M20 4C11 4 5 8 5 15c0 3 2 5 5 5 7 0 10-7 10-16zM4 21c3-6 7-9 13-12"/></symbol>
+    <symbol id="i-box" viewBox="0 0 24 24"><path d="m4 7 8-4 8 4-8 4zM4 7v10l8 4 8-4V7M12 11v10"/></symbol>
+    <symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9 18h6M10 22h4M8.5 15.5A7 7 0 1 1 15.5 15.5c-.8.7-1.1 1.4-1.2 2.5h-4.6c-.1-1.1-.4-1.8-1.2-2.5z"/></symbol>
+    <symbol id="i-monitor" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></symbol>
+    <symbol id="i-keyboard" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M6 9h.01M10 9h.01M14 9h.01M18 9h.01M6 13h.01M10 13h.01M14 13h.01M18 13h.01M7 16h10"/></symbol>
+    <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M8 4h8v4c0 4-2 6-4 6s-4-2-4-6zM8 6H4v2c0 2 1 4 4 4M16 6h4v2c0 2-1 4-4 4M12 14v4M8 21h8M9 18h6"/></symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24"><path d="m12 2 1.4 5.6L19 9l-5.6 1.4L12 16l-1.4-5.6L5 9l5.6-1.4zM19 16l.7 2.3L22 19l-2.3.7L19 22l-.7-2.3L16 19l2.3-.7z"/></symbol>
+    <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></symbol>
+    <symbol id="i-sort" viewBox="0 0 24 24"><path d="M8 6h12M8 12h8M8 18h4M3 4v16M1 18l2 2 2-2"/></symbol>
   </svg>
 
   <div class="app-shell">
@@ -115,9 +126,15 @@
             <label class="search-box"><svg><use href="#i-search"></use></svg><input id="searchInput" type="search" placeholder="Buscar local, bairro ou material" aria-label="Buscar ponto de coleta"></label>
             <div class="filters" role="group" aria-label="Filtrar pontos por categoria"><button class="filter active" data-filter="all">Todos</button><button class="filter" data-filter="electronics">Eletrônicos</button><button class="filter" data-filter="mobile">Celulares</button><button class="filter" data-filter="batteries">Pilhas</button><button class="filter" data-filter="lamps">Lâmpadas</button></div>
           </div>
+          <div class="map-smart-tools">
+            <button type="button" class="plan-map-filter" id="useDiscardList"><span><svg><use href="#i-guide"></use></svg></span><span><small>RECOMENDAÇÃO PERSONALIZADA</small><strong>Usar meu descarte</strong></span><b id="mapPlanCount">0</b></button>
+            <label class="sort-control"><svg><use href="#i-sort"></use></svg><span><small>ORDENAR PONTOS</small><select id="mapSort" aria-label="Ordenar pontos de coleta"><option value="recommended">Mais recomendados</option><option value="distance">Mais próximos</option><option value="name">Ordem alfabética</option></select></span></label>
+            <div class="map-live-status"><span><svg><use href="#i-target"></use></svg></span><div><small>MAPA INTELIGENTE</small><strong id="mapModeLabel">Mostrando todos os pontos</strong></div></div>
+          </div>
           <div class="map-legend"><span><i class="legend-dot verified"></i> Confirmação atual</span><span><i class="legend-dot recent"></i> Ponto público confirmado em 2025</span><span><i class="legend-dot confirm"></i> Registro anterior: confirme</span><span><i class="legend-dot project"></i> Projeto escolar</span></div>
           <div class="audit-banner"><span>MAPA AUDITADO</span><p>Rotas abertas pelo nome completo e pelo endereço institucional, evitando direcionamentos para coordenadas genéricas.</p></div>
           <div id="locationMessage" class="location-message" hidden></div>
+          <aside class="nearest-card" id="nearestCard" hidden aria-live="polite"><span><svg><use href="#i-location"></use></svg></span><div><small>PONTO MAIS PRÓXIMO</small><strong id="nearestName">Localizando…</strong><p id="nearestDetail"></p></div><button type="button" id="nearestRoute"><svg><use href="#i-route"></use></svg> Abrir rota</button></aside>
           <div class="map-workspace"><div id="map" aria-label="Mapa interativo com pontos de coleta em Petrolina"></div><aside class="results-pane"><div class="results-head"><strong>7 locais pesquisados</strong><small>Revisão territorial · nov/2026</small></div><div id="results" class="results" aria-live="polite"></div></aside></div>
           <div class="safe-note"><svg><use href="#i-alert"></use></svg><p><strong>Como interpretar:</strong> o marcador indica o edifício, campus ou acesso ao estabelecimento. O coletor pode ficar em uma área interna. Pontos com selo amarelo possuem registro institucional anterior e devem ser confirmados por telefone.</p></div>
         </section>
@@ -144,7 +161,7 @@
               <span class="mini-label">CONHECIMENTO EM CIRCULAÇÃO</span>
               <h1>Cassi <em>Explica.</em></h1>
               <p>Informação prática e interativa para proteger seus dados, evitar riscos e escolher o destino certo para cada eletrônico.</p>
-              <div class="cassi-hero-actions"><button id="startLearning" type="button">Começar agora <svg><use href="#i-arrow"></use></svg></button><span><i></i> 4 guias rápidos · quiz · perguntas</span></div>
+              <div class="cassi-hero-actions"><button id="startLearning" type="button">Começar agora <svg><use href="#i-spark"></use></svg></button><span><i></i> 6 guias · destino certo · quiz interativo</span></div>
             </div>
             <div class="cassi-stage" aria-label="Cassi, mascote do Cassimiro Circular">
               <span class="cassi-halo" aria-hidden="true"></span>
@@ -159,6 +176,8 @@
             <button class="lesson-tab" type="button" role="tab" aria-selected="false" aria-controls="lessonPanel" data-lesson="dados"><span><svg><use href="#i-phone"></use></svg></span><small>PRIVACIDADE</small><strong>Proteja seus dados</strong></button>
             <button class="lesson-tab" type="button" role="tab" aria-selected="false" aria-controls="lessonPanel" data-lesson="baterias"><span><svg><use href="#i-battery"></use></svg></span><small>SEGURANÇA</small><strong>Pilhas e baterias</strong></button>
             <button class="lesson-tab" type="button" role="tab" aria-selected="false" aria-controls="lessonPanel" data-lesson="ecoponto"><span><svg><use href="#i-recycle"></use></svg></span><small>NOSSO PROJETO</small><strong>O que recebemos</strong></button>
+            <button class="lesson-tab" type="button" role="tab" aria-selected="false" aria-controls="lessonPanel" data-lesson="reutilizar"><span><svg><use href="#i-tools"></use></svg></span><small>VIDA ÚTIL</small><strong>Reparar ou doar</strong></button>
+            <button class="lesson-tab" type="button" role="tab" aria-selected="false" aria-controls="lessonPanel" data-lesson="impacto"><span><svg><use href="#i-leaf"></use></svg></span><small>MEIO AMBIENTE</small><strong>Por que isso importa</strong></button>
           </div>
 
           <div class="lesson-workspace">
@@ -170,12 +189,67 @@
             <aside class="cassi-tip-card">
               <div class="cassi-mini"><img src="./assets/cassi-mascote.webp" alt="" width="760" height="808"></div>
               <span>CASSI DIZ</span><p id="cassiTip">Se o equipamento ainda funciona, consertar ou doar pode ser melhor do que reciclar.</p>
-              <div class="lesson-progress"><span id="lessonProgress">Guia 1 de 4</span><i><b id="lessonProgressBar"></b></i></div>
+              <div class="lesson-progress"><span id="lessonProgress">Guia 1 de 6</span><i><b id="lessonProgressBar"></b></i></div>
             </aside>
           </div>
 
+          <section class="smart-sorter" aria-labelledby="sorterTitle">
+            <div class="learn-section-head"><div><span>02 · DESTINO CERTO</span><h2 id="sorterTitle">O que você quer descartar?</h2></div><p>Escolha um item e o Cassi mostra o cuidado necessário e o melhor caminho.</p></div>
+            <div class="sorter-shell">
+              <div class="discard-picker" role="list" aria-label="Tipos de resíduos eletrônicos">
+                <button class="discard-option active" type="button" data-discard="cabos"><span><svg><use href="#i-cable"></use></svg></span><strong>Cabos e carregadores</strong><small>Pequenos acessórios</small></button>
+                <button class="discard-option" type="button" data-discard="celular"><span><svg><use href="#i-phone"></use></svg></span><strong>Celular ou tablet</strong><small>Proteja seus dados</small></button>
+                <button class="discard-option" type="button" data-discard="pilhas"><span><svg><use href="#i-battery"></use></svg></span><strong>Pilhas comuns</strong><small>Coleta específica</small></button>
+                <button class="discard-option" type="button" data-discard="danificada"><span><svg><use href="#i-alert"></use></svg></span><strong>Bateria danificada</strong><small>Atenção especial</small></button>
+                <button class="discard-option" type="button" data-discard="grandes"><span><svg><use href="#i-monitor"></use></svg></span><strong>TV ou monitor</strong><small>Equipamento grande</small></button>
+                <button class="discard-option" type="button" data-discard="lampadas"><span><svg><use href="#i-bulb"></use></svg></span><strong>Lâmpadas</strong><small>Material frágil</small></button>
+              </div>
+              <article class="discard-result" id="discardResult" aria-live="polite">
+                <div class="discard-visual"><span id="discardIcon"><svg><use href="#i-cable"></use></svg></span><i></i><b></b></div>
+                <div class="discard-copy"><small id="discardStatus">PODE IR AO ECOPONTO ESCOLAR</small><h3 id="discardTitle">Cabos e carregadores</h3><p id="discardText">Separe os itens, mantenha-os secos e entregue sem desmontar. Confirme se o ecoponto está recebendo materiais no dia.</p><div class="discard-tags" id="discardTags"><span>Separar</span><span>Manter seco</span><span>Não desmontar</span></div><button type="button" data-route="mapa" id="discardAction"><svg><use href="#i-route"></use></svg> Ver pontos no mapa</button></div>
+              </article>
+            </div>
+          </section>
+
+          <section class="my-discard" aria-labelledby="myDiscardTitle">
+            <div class="learn-section-head"><div><span>03 · MEU DESCARTE</span><h2 id="myDiscardTitle">Monte sua lista.</h2></div><p>Adicione o que você tem em casa e receba uma preparação personalizada antes de sair.</p></div>
+            <div class="planner-shell">
+              <div class="planner-catalog" aria-label="Materiais para adicionar à lista">
+                <article class="planner-item" data-plan-item="celulares"><span class="planner-icon"><svg><use href="#i-phone"></use></svg></span><div><h3>Celulares e tablets</h3><p>Com ou sem funcionamento</p></div><div class="quantity-control"><button type="button" data-plan-action="minus" aria-label="Retirar celular ou tablet">−</button><output class="item-count" aria-live="polite">0</output><button type="button" data-plan-action="plus" aria-label="Adicionar celular ou tablet">+</button></div></article>
+                <article class="planner-item" data-plan-item="cabos"><span class="planner-icon"><svg><use href="#i-cable"></use></svg></span><div><h3>Cabos e carregadores</h3><p>Acessórios e fontes</p></div><div class="quantity-control"><button type="button" data-plan-action="minus" aria-label="Retirar cabo ou carregador">−</button><output class="item-count" aria-live="polite">0</output><button type="button" data-plan-action="plus" aria-label="Adicionar cabo ou carregador">+</button></div></article>
+                <article class="planner-item" data-plan-item="perifericos"><span class="planner-icon"><svg><use href="#i-keyboard"></use></svg></span><div><h3>Teclados e mouses</h3><p>Pequenos periféricos</p></div><div class="quantity-control"><button type="button" data-plan-action="minus" aria-label="Retirar periférico">−</button><output class="item-count" aria-live="polite">0</output><button type="button" data-plan-action="plus" aria-label="Adicionar periférico">+</button></div></article>
+                <article class="planner-item" data-plan-item="notebooks"><span class="planner-icon"><svg><use href="#i-laptop"></use></svg></span><div><h3>Notebooks</h3><p>Confirme o recebimento</p></div><div class="quantity-control"><button type="button" data-plan-action="minus" aria-label="Retirar notebook">−</button><output class="item-count" aria-live="polite">0</output><button type="button" data-plan-action="plus" aria-label="Adicionar notebook">+</button></div></article>
+                <article class="planner-item" data-plan-item="pilhas"><span class="planner-icon"><svg><use href="#i-battery"></use></svg></span><div><h3>Pilhas comuns</h3><p>Exigem coleta específica</p></div><div class="quantity-control"><button type="button" data-plan-action="minus" aria-label="Retirar pilha">−</button><output class="item-count" aria-live="polite">0</output><button type="button" data-plan-action="plus" aria-label="Adicionar pilha">+</button></div></article>
+                <article class="planner-item danger-item" data-plan-item="baterias"><span class="planner-icon"><svg><use href="#i-alert"></use></svg></span><div><h3>Baterias danificadas</h3><p>Precisam de orientação</p></div><div class="quantity-control"><button type="button" data-plan-action="minus" aria-label="Retirar bateria danificada">−</button><output class="item-count" aria-live="polite">0</output><button type="button" data-plan-action="plus" aria-label="Adicionar bateria danificada">+</button></div></article>
+                <article class="planner-item" data-plan-item="grandes"><span class="planner-icon"><svg><use href="#i-monitor"></use></svg></span><div><h3>TVs e monitores</h3><p>Equipamentos volumosos</p></div><div class="quantity-control"><button type="button" data-plan-action="minus" aria-label="Retirar TV ou monitor">−</button><output class="item-count" aria-live="polite">0</output><button type="button" data-plan-action="plus" aria-label="Adicionar TV ou monitor">+</button></div></article>
+                <article class="planner-item" data-plan-item="lampadas"><span class="planner-icon"><svg><use href="#i-bulb"></use></svg></span><div><h3>Lâmpadas</h3><p>Transporte sem quebrar</p></div><div class="quantity-control"><button type="button" data-plan-action="minus" aria-label="Retirar lâmpada">−</button><output class="item-count" aria-live="polite">0</output><button type="button" data-plan-action="plus" aria-label="Adicionar lâmpada">+</button></div></article>
+              </div>
+              <aside class="planner-summary" aria-live="polite">
+                <div class="planner-summary-head"><div><small>SUA LISTA</small><h3>Meu descarte</h3></div><span id="plannerSaved"><svg><use href="#i-check"></use></svg> Salva no aparelho</span></div>
+                <div class="planner-empty" id="plannerEmpty"><img src="./assets/cassi-mascote.webp" alt="Cassi aguardando a criação da lista de descarte" width="760" height="808"><strong>Sua lista está vazia.</strong><p>Use os botões de adicionar para começar.</p></div>
+                <div class="planner-content" id="plannerContent" hidden>
+                  <ul class="planner-list" id="myDiscardList"></ul>
+                  <div class="planner-stats"><div><strong id="plannerTotal">0</strong><span>itens</span></div><div><strong id="plannerCategories">0</strong><span>categorias</span></div></div>
+                  <div class="personal-care"><small>PREPARE ANTES DE SAIR</small><ul id="personalChecklist"></ul></div>
+                  <div class="planner-actions"><button type="button" class="share-list" id="shareDiscard"><svg><use href="#i-share"></use></svg> Compartilhar lista</button><button type="button" class="map-list" data-route="mapa"><svg><use href="#i-route"></use></svg> Ver pontos</button><button type="button" class="clear-list" id="clearDiscard">Limpar</button></div>
+                </div>
+              </aside>
+            </div>
+          </section>
+
+          <section class="eco-journey" aria-labelledby="journeyTitle">
+            <div class="learn-section-head"><div><span>04 · CICLO RESPONSÁVEL</span><h2 id="journeyTitle">Antes de reciclar, pense circular.</h2></div><p>O melhor resíduo é aquele cuja vida útil consegue ser prolongada.</p></div>
+            <div class="journey-grid">
+              <article><span><svg><use href="#i-check"></use></svg></span><small>1</small><h3>Reduza</h3><p>Evite compras por impulso e escolha equipamentos duráveis.</p></article>
+              <article><span><svg><use href="#i-tools"></use></svg></span><small>2</small><h3>Repare</h3><p>Um conserto seguro pode devolver o aparelho ao uso.</p></article>
+              <article><span><svg><use href="#i-users"></use></svg></span><small>3</small><h3>Reutilize</h3><p>Doe ou repasse equipamentos que ainda funcionam.</p></article>
+              <article><span><svg><use href="#i-recycle"></use></svg></span><small>4</small><h3>Recicle</h3><p>Quando não houver reuso, entregue em um ponto adequado.</p></article>
+            </div>
+          </section>
+
           <section class="cassi-faq" aria-labelledby="faqTitle">
-            <div class="learn-section-head"><div><span>02 · PERGUNTAS FREQUENTES</span><h2 id="faqTitle">Pergunte ao Cassi.</h2></div><p>Respostas curtas para as dúvidas que mais aparecem.</p></div>
+            <div class="learn-section-head"><div><span>05 · PERGUNTAS FREQUENTES</span><h2 id="faqTitle">Pergunte ao Cassi.</h2></div><p>Pesquise ou toque em uma pergunta para encontrar a resposta.</p></div>
+            <label class="faq-search"><svg><use href="#i-search"></use></svg><input id="faqSearch" type="search" placeholder="Pesquisar: bateria, celular, dados..." autocomplete="off"><span id="faqCount">8 respostas</span></label>
             <div class="faq-layout">
               <aside class="faq-cassi-card"><img src="./assets/cassi-mascote.webp" alt="Cassi respondendo perguntas sobre lixo eletrônico" width="760" height="808"><div><small>POSSO AJUDAR?</small><strong>Toque em uma pergunta para ver a resposta.</strong></div></aside>
               <div class="cassi-faq-list">
@@ -185,21 +259,25 @@
                 <details><summary>Posso colocar uma bateria estufada no coletor?<span>+</span></summary><p>Não. Não perfure, aperte ou exponha ao calor. Procure orientação de um ponto especializado antes de transportar.</p></details>
                 <details><summary>Celular quebrado ainda precisa ter os dados apagados?<span>+</span></summary><p>Sim, sempre que for possível. Retire chips e cartões de memória. Se o aparelho não ligar, avise o responsável pelo recebimento.</p></details>
                 <details><summary>É melhor reutilizar ou reciclar?<span>+</span></summary><p>Se o equipamento ainda funciona ou pode ser recuperado, reparar, doar ou reutilizar prolonga sua vida útil. A reciclagem vem depois.</p></details>
+                <details><summary>Posso desmontar o eletrônico antes de entregar?<span>+</span></summary><p>Não é recomendado. A desmontagem pode expor partes cortantes, poeiras e componentes perigosos. Entregue o equipamento inteiro.</p></details>
+                <details><summary>O que acontece depois da coleta?<span>+</span></summary><p>Os materiais devem seguir para triagem. Peças com possibilidade de reuso são separadas, e componentes recicláveis seguem para tratamento adequado.</p></details>
+                <p class="faq-empty" id="faqEmpty" hidden>Nenhuma pergunta encontrada. Tente outra palavra.</p>
               </div>
             </div>
           </section>
 
           <section class="cassi-quiz" aria-labelledby="quizTitle">
-            <div class="quiz-intro"><span>03 · MITO OU VERDADE</span><h2 id="quizTitle">Teste o que aprendeu.</h2><p>Quatro perguntas rápidas. O Cassi explica cada resposta.</p></div>
+            <div class="quiz-intro"><span>06 · DESAFIO DO CASSI</span><h2 id="quizTitle">Você sabe descartar?</h2><p>Oito situações do cotidiano, explicações imediatas e uma medalha no final.</p></div>
             <div class="quiz-board">
               <div class="quiz-main">
-                <div class="quiz-meta"><span id="quizCounter">Pergunta 1 de 4</span><i><b id="quizBar"></b></i></div>
-                <h3 id="quizQuestion">Se um celular não liga, ele pode ser jogado no lixo comum.</h3>
-                <div class="quiz-options" role="group" aria-label="Escolha mito ou verdade"><button type="button" data-quiz-answer="false">Mito</button><button type="button" data-quiz-answer="true">Verdade</button></div>
+                <div class="quiz-meta"><span id="quizCounter">Pergunta 1 de 8</span><i><b id="quizBar"></b></i><em id="quizStreak">0 em sequência</em></div>
+                <span class="quiz-category" id="quizCategory">DESTINO CORRETO</span>
+                <h3 id="quizQuestion">Qual é o destino correto para um celular quebrado?</h3>
+                <div class="quiz-options" id="quizOptions" role="group" aria-label="Alternativas do quiz"></div>
                 <div class="quiz-feedback" id="quizFeedback" aria-live="polite" hidden></div>
-                <button class="quiz-next" id="quizNext" type="button" hidden>Próxima pergunta <svg><use href="#i-arrow"></use></svg></button>
+                <div class="quiz-actions"><button class="quiz-next" id="quizNext" type="button" hidden>Próxima pergunta</button><button class="quiz-share" id="quizShare" type="button" hidden><svg><use href="#i-share"></use></svg> Compartilhar resultado</button></div>
               </div>
-              <aside class="quiz-score"><span>SEU RESULTADO</span><strong id="quizScore">0</strong><small>acertos</small><div class="score-orbit"><svg><use href="#i-recycle"></use></svg></div></aside>
+              <aside class="quiz-score"><span>SEU RESULTADO</span><strong id="quizScore">0</strong><small>acertos</small><div class="quiz-best"><svg><use href="#i-trophy"></use></svg><span>Melhor: <b id="quizBest">0</b></span></div><div class="score-orbit"><svg><use href="#i-recycle"></use></svg></div></aside>
             </div>
           </section>
 
@@ -250,6 +328,6 @@
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <noscript>Ative o JavaScript para visualizar o mapa e navegar pelo aplicativo.</noscript>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
-  <script src="./app.js?v=10.0"></script>
+  <script src="./app.js?v=13.0"></script>
 </body>
 </html>

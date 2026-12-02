@@ -147,6 +147,9 @@ const categoryLabels = {
 let activeFilter = 'all';
 let query = '';
 let userPosition = null;
+let mapSortMode = 'recommended';
+let useDiscardPlan = false;
+let nearestPointId = null;
 let deferredInstallPrompt = null;
 
 const resultsEl = document.querySelector('#results');
@@ -156,7 +159,35 @@ const installButton = document.querySelector('#installButton');
 const hasLeaflet = typeof window.L !== 'undefined';
 let map = null;
 let mapBounds = null;
+let userMarker = null;
 const markers = new Map();
+
+const planItemCategories = {
+  celulares: ['electronics', 'mobile'],
+  cabos: ['electronics', 'mobile'],
+  perifericos: ['electronics'],
+  notebooks: ['electronics', 'mobile'],
+  pilhas: ['batteries'],
+  baterias: ['batteries'],
+  grandes: ['electronics'],
+  lampadas: ['lamps']
+};
+
+function getMapPlan() {
+  try {
+    const saved = JSON.parse(localStorage.getItem('cassimiro-meu-descarte-v1') || '{}');
+    const selected = Object.entries(saved).filter(([key, quantity]) => planItemCategories[key] && Number(quantity) > 0);
+    const categories = [...new Set(selected.flatMap(([key]) => planItemCategories[key]))];
+    return {
+      total: selected.reduce((sum, [, quantity]) => sum + Number(quantity), 0),
+      itemTypes: selected.length,
+      categories,
+      hasDamagedBattery: Number(saved.baterias) > 0
+    };
+  } catch {
+    return { total: 0, itemTypes: 0, categories: [], hasDamagedBattery: false };
+  }
+}
 
 const visitorCounter = {
   key: 'cassimiro_circular_erefemac_tcf_2026_v1_9b',
@@ -268,27 +299,69 @@ function distanceKm(a, b) {
 
 function filteredPoints() {
   const normalizedQuery = normalize(query);
+  const plan = getMapPlan();
   return points
     .filter(point => activeFilter === 'all' || point.categories.includes(activeFilter))
+    .filter(point => !useDiscardPlan || !plan.categories.length || plan.categories.some(category => point.categories.includes(category)))
     .filter(point => !normalizedQuery || normalize(`${point.name} ${point.address} ${point.accepts} ${point.status}`).includes(normalizedQuery))
-    .map(point => ({ ...point, distance: userPosition ? distanceKm(userPosition, point) : null }))
+    .map(point => ({
+      ...point,
+      distance: userPosition ? distanceKm(userPosition, point) : null,
+      matchCount: plan.categories.filter(category => point.categories.includes(category)).length,
+      requestedCount: plan.categories.length
+    }))
     .sort((a, b) => {
-      if (a.featured !== b.featured) return a.featured ? -1 : 1;
-      return userPosition ? a.distance - b.distance : a.name.localeCompare(b.name, 'pt-BR');
+      if (mapSortMode === 'name') return a.name.localeCompare(b.name, 'pt-BR');
+      if (mapSortMode === 'distance' && userPosition) return a.distance - b.distance;
+      if (useDiscardPlan && a.matchCount !== b.matchCount) return b.matchCount - a.matchCount;
+      const confidenceRank = { verified: 0, recent: 1, project: 2, confirm: 3 };
+      if (confidenceRank[a.confidence] !== confidenceRank[b.confidence]) return confidenceRank[a.confidence] - confidenceRank[b.confidence];
+      if (!useDiscardPlan && a.featured !== b.featured) return a.featured ? -1 : 1;
+      if (userPosition) return a.distance - b.distance;
+      return a.name.localeCompare(b.name, 'pt-BR');
     });
+}
+
+function updateMapPlannerButton() {
+  const plan = getMapPlan();
+  const button = document.querySelector('#useDiscardList');
+  const count = document.querySelector('#mapPlanCount');
+  if (!button || !count) return;
+  count.textContent = String(plan.total);
+  button.classList.toggle('active', useDiscardPlan && plan.total > 0);
+  button.querySelector('strong').textContent = plan.total ? (useDiscardPlan ? 'Meu descarte aplicado' : 'Usar meu descarte') : 'Monte sua lista primeiro';
+}
+
+function updateNearestCard(filtered) {
+  const card = document.querySelector('#nearestCard');
+  if (!card) return;
+  if (!userPosition || !filtered.length) {
+    card.hidden = true;
+    nearestPointId = null;
+    return;
+  }
+  const nearest = [...filtered].sort((a, b) => a.distance - b.distance)[0];
+  nearestPointId = nearest.id;
+  document.querySelector('#nearestName').textContent = nearest.name;
+  document.querySelector('#nearestDetail').textContent = `${nearest.distance.toFixed(1)} km em linha reta · ${nearest.address}`;
+  card.hidden = false;
 }
 
 function render() {
   const filtered = filteredPoints();
+  const plan = getMapPlan();
+  const nearestId = userPosition && filtered.length ? [...filtered].sort((a, b) => a.distance - b.distance)[0].id : null;
   const resultsTitle = document.querySelector('.results-head strong');
   if (resultsTitle) resultsTitle.textContent = `${filtered.length} ${filtered.length === 1 ? 'local encontrado' : 'locais encontrados'}`;
   resultsEl.innerHTML = filtered.length ? filtered.map(point => `
-    <article class="result-card${point.featured ? ' school-point' : ''}" id="card-${point.id}">
+    <article class="result-card${point.featured ? ' school-point' : ''}${point.id === nearestId ? ' nearest-point' : ''}" id="card-${point.id}">
       <div class="result-top">
         <div><h3>${point.name}</h3><p>${point.address}</p></div>
         ${point.distance !== null ? `<span class="distance">${point.distance.toFixed(1)} km</span>` : ''}
       </div>
       ${point.featured ? '<span class="school-badge">Nosso ecoponto</span>' : ''}
+      ${point.id === nearestId ? '<span class="nearest-badge"><svg class="icon"><use href="#i-target"></use></svg> Mais próximo</span>' : ''}
+      ${useDiscardPlan && point.requestedCount ? `<span class="match-badge"><svg class="icon"><use href="#i-check"></use></svg> Compatível com ${point.matchCount} de ${point.requestedCount} categorias da sua lista</span>` : ''}
       <span class="verification-badge ${point.confidence}">${point.confidence === 'confirm' ? '!' : '✓'} ${point.verification}</span>
       <div class="tags">${point.categories.map(cat => `<span class="tag">${categoryLabels[cat]}</span>`).join('')}</div>
       <p><strong>Recebe:</strong> ${point.accepts}</p>
@@ -298,6 +371,7 @@ function render() {
         <a href="${routeUrl(point)}" target="_blank" rel="noopener"><svg class="icon"><use href="#i-route"></use></svg>Google Maps</a>
         <a href="${appleMapsUrl(point)}" target="_blank" rel="noopener"><svg class="icon"><use href="#i-route"></use></svg>Mapas no iPhone</a>
         ${hasLeaflet ? `<button type="button" data-point="${point.id}"><svg class="icon"><use href="#i-map"></use></svg>Ver no mapa</button>` : ''}
+        <button type="button" data-share-point="${point.id}"><svg class="icon"><use href="#i-share"></use></svg>Compartilhar</button>
         <a href="${point.sourceUrl}" target="_blank" rel="noopener" title="${point.source}">Fonte ↗</a>
       </div>
     </article>
@@ -313,6 +387,32 @@ function render() {
   }
 
   document.querySelectorAll('[data-point]').forEach(button => button.addEventListener('click', () => showOnMap(button.dataset.point)));
+  document.querySelectorAll('[data-share-point]').forEach(button => button.addEventListener('click', () => shareCollectionPoint(button.dataset.sharePoint)));
+  const modeLabel = document.querySelector('#mapModeLabel');
+  if (modeLabel) {
+    if (useDiscardPlan && plan.total) modeLabel.textContent = `${plan.total} itens · pontos compatíveis primeiro`;
+    else if (mapSortMode === 'distance' && userPosition) modeLabel.textContent = 'Pontos ordenados pela sua distância';
+    else if (mapSortMode === 'name') modeLabel.textContent = 'Pontos em ordem alfabética';
+    else modeLabel.textContent = 'Pontos verificados em destaque';
+  }
+  updateMapPlannerButton();
+  updateNearestCard(filtered);
+}
+
+async function shareCollectionPoint(id) {
+  const point = points.find(item => item.id === id);
+  if (!point) return;
+  const text = `${point.name}\n${point.address}\nRecebe: ${point.accepts}`;
+  const data = { title: point.name, text, url: routeUrl(point) };
+  try {
+    if (navigator.share) await navigator.share(data);
+    else {
+      await navigator.clipboard.writeText(`${text}\nRota: ${data.url}`);
+      showToast('Ponto de coleta copiado para compartilhar.');
+    }
+  } catch (error) {
+    if (error.name !== 'AbortError') showToast('Não foi possível compartilhar este ponto agora.');
+  }
 }
 
 function showOnMap(id) {
@@ -343,7 +443,7 @@ searchInput.addEventListener('input', event => {
   render();
 });
 
-document.querySelector('#nearMe').addEventListener('click', () => {
+function requestUserLocation() {
   if (!navigator.geolocation) {
     locationMessage.hidden = false;
     locationMessage.textContent = 'Este navegador não oferece acesso à localização.';
@@ -353,15 +453,48 @@ document.querySelector('#nearMe').addEventListener('click', () => {
   locationMessage.textContent = 'Buscando sua localização…';
   navigator.geolocation.getCurrentPosition(position => {
     userPosition = { lat: position.coords.latitude, lng: position.coords.longitude };
+    mapSortMode = 'distance';
+    document.querySelector('#mapSort').value = 'distance';
     if (hasLeaflet) {
-      L.circleMarker([userPosition.lat, userPosition.lng], { radius: 8, color: '#071a3b', fillColor: '#06a7b5', fillOpacity: 1 }).addTo(map).bindPopup('Você está aqui');
+      if (userMarker) userMarker.remove();
+      userMarker = L.circleMarker([userPosition.lat, userPosition.lng], { radius: 9, weight: 3, color: '#fff', fillColor: '#06a7b5', fillOpacity: 1 }).addTo(map).bindPopup('Você está aqui');
       map.setView([userPosition.lat, userPosition.lng], 14);
     }
-    locationMessage.textContent = 'Pontos organizados do mais próximo ao mais distante.';
     render();
+    const nearest = filteredPoints()[0];
+    locationMessage.textContent = nearest ? `Localização encontrada. O ponto mais próximo está a aproximadamente ${nearest.distance.toFixed(1)} km em linha reta.` : 'Localização encontrada.';
   }, () => {
     locationMessage.textContent = 'Não foi possível acessar sua localização. Verifique a permissão do navegador.';
   }, { enableHighAccuracy: true, timeout: 10000 });
+}
+
+document.querySelector('#nearMe').addEventListener('click', requestUserLocation);
+
+document.querySelector('#mapSort')?.addEventListener('change', event => {
+  mapSortMode = event.target.value;
+  if (mapSortMode === 'distance' && !userPosition) {
+    requestUserLocation();
+    return;
+  }
+  render();
+});
+
+document.querySelector('#useDiscardList')?.addEventListener('click', () => {
+  const plan = getMapPlan();
+  if (!plan.total) {
+    showToast('Monte sua lista na área Aprenda para receber recomendações personalizadas.');
+    return;
+  }
+  useDiscardPlan = !useDiscardPlan;
+  activeFilter = 'all';
+  document.querySelectorAll('.filter').forEach(button => button.classList.toggle('active', button.dataset.filter === 'all'));
+  render();
+  if (plan.hasDamagedBattery && useDiscardPlan) showToast('Atenção: baterias danificadas exigem confirmação especializada antes do transporte.');
+});
+
+document.querySelector('#nearestRoute')?.addEventListener('click', () => {
+  const point = points.find(item => item.id === nearestPointId);
+  if (point) window.open(routeUrl(point), '_blank', 'noopener');
 });
 
 window.addEventListener('beforeinstallprompt', event => {
@@ -407,10 +540,13 @@ function setRoute(route, updateHash = true) {
   if (updateHash && location.hash !== `#${nextRoute}`) history.pushState(null, '', `#${nextRoute}`);
   document.querySelector('.app-stage')?.scrollTo({ top: 0, behavior: 'auto' });
   window.scrollTo({ top: 0, behavior: 'auto' });
-  if (nextRoute === 'mapa' && hasLeaflet) requestAnimationFrame(() => {
-    map.invalidateSize();
-    if (mapBounds) map.fitBounds(mapBounds.pad(0.16), { maxZoom: 14 });
-  });
+  if (nextRoute === 'mapa') {
+    render();
+    if (hasLeaflet) requestAnimationFrame(() => {
+      map.invalidateSize();
+      if (mapBounds && !userPosition) map.fitBounds(mapBounds.pad(0.16), { maxZoom: 14 });
+    });
+  }
 }
 
 navLinks.forEach(link => link.addEventListener('click', event => {
@@ -497,6 +633,34 @@ const cassiLessons = {
     ],
     note: 'Pilhas, lâmpadas, baterias danificadas e aparelhos grandes devem seguir para pontos específicos do mapa.',
     tip: 'O ecoponto escolar está em implantação. Confirme a liberação antes de levar qualquer material.'
+  },
+  reutilizar: {
+    number: '05',
+    eyebrow: 'VIDA ÚTIL',
+    title: 'Reparar ou doar',
+    intro: 'Nem todo eletrônico sem uso virou resíduo. Primeiro, descubra se ele pode continuar circulando.',
+    items: [
+      'Verifique se um reparo seguro pode recuperar o equipamento.',
+      'Apague seus dados antes de doar, vender ou repassar.',
+      'Doe apenas aparelhos completos e em condições de uso.',
+      'Procure a reciclagem quando o reuso não for mais possível.'
+    ],
+    note: 'Nunca doe um equipamento com bateria danificada, vazamento ou risco de choque.',
+    tip: 'Prolongar a vida útil reduz a necessidade de fabricar outro aparelho e evita o descarte precoce.'
+  },
+  impacto: {
+    number: '06',
+    eyebrow: 'MEIO AMBIENTE',
+    title: 'Por que isso importa',
+    intro: 'Eletrônicos misturam materiais valiosos e componentes que exigem tratamento adequado.',
+    items: [
+      'Metais, plásticos e vidro podem voltar a cadeias produtivas.',
+      'O descarte comum dificulta a recuperação desses materiais.',
+      'Componentes danificados podem contaminar o ambiente ou causar acidentes.',
+      'A coleta correta fortalece a responsabilidade compartilhada.'
+    ],
+    note: 'Separar corretamente é uma atitude pequena com impacto coletivo.',
+    tip: 'Quando a comunidade sabe onde e como descartar, a tecnologia deixa de ser problema e volta a ser recurso.'
   }
 };
 
@@ -552,26 +716,268 @@ document.querySelectorAll('.cassi-faq-list details').forEach(detail => {
   });
 });
 
+const discardGuide = {
+  cabos: {
+    icon: 'i-cable', status: 'PODE IR AO ECOPONTO ESCOLAR', title: 'Cabos e carregadores',
+    text: 'Separe os itens, mantenha-os secos e entregue sem desmontar. Confirme se o ecoponto está recebendo materiais no dia.',
+    tags: ['Separar', 'Manter seco', 'Não desmontar'], tone: 'safe'
+  },
+  celular: {
+    icon: 'i-phone', status: 'PODE IR AO ECOPONTO ESCOLAR', title: 'Celular ou tablet',
+    text: 'Faça backup, saia das contas, restaure o aparelho e retire chips e cartões. Se não ligar, avise no momento da entrega.',
+    tags: ['Fazer backup', 'Apagar dados', 'Retirar chips'], tone: 'safe'
+  },
+  pilhas: {
+    icon: 'i-battery', status: 'PROCURE COLETA ESPECÍFICA', title: 'Pilhas comuns',
+    text: 'Mantenha as pilhas secas, sem amassar e longe de objetos metálicos. Use um ponto que confirme o recebimento desse material.',
+    tags: ['Não abrir', 'Evitar calor', 'Confirmar o ponto'], tone: 'attention'
+  },
+  danificada: {
+    icon: 'i-alert', status: 'NÃO COLOQUE NO ECOPONTO ESCOLAR', title: 'Bateria estufada ou danificada',
+    text: 'Não perfure, aperte, carregue ou exponha ao calor. Afaste de materiais inflamáveis e procure orientação especializada antes de transportar.',
+    tags: ['Não pressionar', 'Não carregar', 'Atendimento especializado'], tone: 'danger'
+  },
+  grandes: {
+    icon: 'i-monitor', status: 'CONFIRME UM PONTO PARA VOLUMOSOS', title: 'TV, monitor ou equipamento grande',
+    text: 'O coletor escolar foi planejado para itens pequenos. Consulte o mapa e confirme diretamente se o local recebe equipamentos volumosos.',
+    tags: ['Item volumoso', 'Não desmontar', 'Confirmar antes'], tone: 'attention'
+  },
+  lampadas: {
+    icon: 'i-bulb', status: 'COLETA ESPECÍFICA', title: 'Lâmpadas',
+    text: 'Não coloque no ecoponto escolar. Transporte sem quebrar, de preferência na embalagem original, e procure logística reversa específica.',
+    tags: ['Não quebrar', 'Embalar', 'Ponto específico'], tone: 'attention'
+  }
+};
+
+const discardOptions = [...document.querySelectorAll('[data-discard]')];
+
+function renderDiscardGuide(key) {
+  const item = discardGuide[key];
+  if (!item) return;
+  const result = document.querySelector('#discardResult');
+  result.className = `discard-result ${item.tone}`;
+  document.querySelector('#discardIcon').innerHTML = `<svg><use href="#${item.icon}"></use></svg>`;
+  document.querySelector('#discardStatus').textContent = item.status;
+  document.querySelector('#discardTitle').textContent = item.title;
+  document.querySelector('#discardText').textContent = item.text;
+  document.querySelector('#discardTags').innerHTML = item.tags.map(tag => `<span>${tag}</span>`).join('');
+  discardOptions.forEach(option => {
+    const active = option.dataset.discard === key;
+    option.classList.toggle('active', active);
+    option.setAttribute('aria-pressed', String(active));
+  });
+}
+
+discardOptions.forEach(option => option.addEventListener('click', () => renderDiscardGuide(option.dataset.discard)));
+renderDiscardGuide('cabos');
+
+const discardPlanCatalog = {
+  celulares: {
+    label: 'Celulares e tablets', singular: 'celular ou tablet',
+    care: ['Faça backup e restaure os aparelhos sempre que possível.', 'Retire chips e cartões de memória antes da entrega.']
+  },
+  cabos: {
+    label: 'Cabos e carregadores', singular: 'cabo ou carregador',
+    care: ['Separe cabos e carregadores dos demais equipamentos.', 'Mantenha os acessórios limpos, secos e sem desmontar.']
+  },
+  perifericos: {
+    label: 'Teclados e mouses', singular: 'teclado ou mouse',
+    care: ['Entregue os periféricos inteiros, limpos e secos.']
+  },
+  notebooks: {
+    label: 'Notebooks', singular: 'notebook',
+    care: ['Proteja seus dados e retire acessórios pessoais.', 'Confirme se o ponto escolhido recebe notebooks antes de sair.']
+  },
+  pilhas: {
+    label: 'Pilhas comuns', singular: 'pilha',
+    care: ['Mantenha as pilhas secas, sem amassar e longe de objetos metálicos.', 'Procure um ponto que confirme a coleta de pilhas.']
+  },
+  baterias: {
+    label: 'Baterias danificadas', singular: 'bateria danificada',
+    care: ['Não perfure, pressione, carregue ou exponha baterias danificadas ao calor.', 'Procure orientação especializada antes de transportar. Não coloque no ecoponto escolar.']
+  },
+  grandes: {
+    label: 'TVs e monitores', singular: 'TV ou monitor',
+    care: ['Não desmonte equipamentos volumosos.', 'Confirme previamente um ponto que receba TVs e monitores.']
+  },
+  lampadas: {
+    label: 'Lâmpadas', singular: 'lâmpada',
+    care: ['Transporte as lâmpadas sem quebrar, preferencialmente na embalagem original.', 'Use um ponto de logística reversa específico para lâmpadas.']
+  }
+};
+
+const discardPlanKey = 'cassimiro-meu-descarte-v1';
+
+function loadDiscardPlan() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(discardPlanKey) || '{}');
+    return Object.fromEntries(Object.keys(discardPlanCatalog).map(key => [key, Math.max(0, Math.min(99, Number(saved[key]) || 0))]));
+  } catch {
+    return Object.fromEntries(Object.keys(discardPlanCatalog).map(key => [key, 0]));
+  }
+}
+
+let discardPlan = loadDiscardPlan();
+let plannerSavedTimer = null;
+
+function persistDiscardPlan() {
+  try { localStorage.setItem(discardPlanKey, JSON.stringify(discardPlan)); } catch { /* Armazenamento indisponível. */ }
+  const saved = document.querySelector('#plannerSaved');
+  if (!saved) return;
+  saved.classList.add('just-saved');
+  saved.innerHTML = '<svg><use href="#i-check"></use></svg> Lista atualizada';
+  clearTimeout(plannerSavedTimer);
+  plannerSavedTimer = setTimeout(() => {
+    saved.classList.remove('just-saved');
+    saved.innerHTML = '<svg><use href="#i-check"></use></svg> Salva no aparelho';
+  }, 1500);
+}
+
+function renderDiscardPlan(save = false) {
+  const selected = Object.entries(discardPlan).filter(([, quantity]) => quantity > 0);
+  const total = selected.reduce((sum, [, quantity]) => sum + quantity, 0);
+  const empty = document.querySelector('#plannerEmpty');
+  const content = document.querySelector('#plannerContent');
+
+  document.querySelectorAll('[data-plan-item]').forEach(card => {
+    const quantity = discardPlan[card.dataset.planItem] || 0;
+    card.querySelector('.item-count').textContent = String(quantity);
+    card.querySelector('[data-plan-action="minus"]').disabled = quantity === 0;
+    card.classList.toggle('selected', quantity > 0);
+  });
+
+  empty.hidden = selected.length > 0;
+  content.hidden = selected.length === 0;
+
+  if (selected.length > 0) {
+    document.querySelector('#myDiscardList').innerHTML = selected.map(([key, quantity]) => {
+      const item = discardPlanCatalog[key];
+      return `<li><span><strong>${quantity}×</strong>${item.label}</span><button type="button" data-plan-remove="${key}" aria-label="Remover ${item.label} da lista">Remover</button></li>`;
+    }).join('');
+    document.querySelector('#plannerTotal').textContent = String(total);
+    document.querySelector('#plannerCategories').textContent = String(selected.length);
+    const care = [...new Set(selected.flatMap(([key]) => discardPlanCatalog[key].care))];
+    document.querySelector('#personalChecklist').innerHTML = care.map(item => `<li><span aria-hidden="true">✓</span>${item}</li>`).join('');
+  }
+
+  if (save) persistDiscardPlan();
+}
+
+document.querySelector('.planner-catalog')?.addEventListener('click', event => {
+  const button = event.target.closest('[data-plan-action]');
+  if (!button) return;
+  const card = button.closest('[data-plan-item]');
+  const key = card.dataset.planItem;
+  const change = button.dataset.planAction === 'plus' ? 1 : -1;
+  discardPlan[key] = Math.max(0, Math.min(99, (discardPlan[key] || 0) + change));
+  renderDiscardPlan(true);
+});
+
+document.querySelector('#myDiscardList')?.addEventListener('click', event => {
+  const button = event.target.closest('[data-plan-remove]');
+  if (!button) return;
+  discardPlan[button.dataset.planRemove] = 0;
+  renderDiscardPlan(true);
+});
+
+document.querySelector('#clearDiscard')?.addEventListener('click', () => {
+  discardPlan = Object.fromEntries(Object.keys(discardPlanCatalog).map(key => [key, 0]));
+  renderDiscardPlan(true);
+  showToast('Lista de descarte limpa.');
+});
+
+document.querySelector('#shareDiscard')?.addEventListener('click', async () => {
+  const selected = Object.entries(discardPlan).filter(([, quantity]) => quantity > 0);
+  if (!selected.length) return;
+  const items = selected.map(([key, quantity]) => `${quantity}× ${discardPlanCatalog[key].label}`).join(', ');
+  const text = `Minha lista de descarte eletrônico: ${items}. Preparei a lista no Cassimiro Circular.`;
+  const data = { title: 'Meu descarte — Cassimiro Circular', text, url: location.href.split('#')[0] + '#mapa' };
+  try {
+    if (navigator.share) await navigator.share(data);
+    else {
+      await navigator.clipboard.writeText(`${text} Veja os pontos: ${data.url}`);
+      showToast('Lista copiada para compartilhar.');
+    }
+  } catch (error) {
+    if (error.name !== 'AbortError') showToast('Não foi possível compartilhar agora.');
+  }
+});
+
+renderDiscardPlan();
+
+const faqSearch = document.querySelector('#faqSearch');
+const faqDetails = [...document.querySelectorAll('.cassi-faq-list details')];
+const faqCount = document.querySelector('#faqCount');
+const faqEmpty = document.querySelector('#faqEmpty');
+
+faqSearch?.addEventListener('input', () => {
+  const term = faqSearch.value.trim().toLocaleLowerCase('pt-BR');
+  let visible = 0;
+  faqDetails.forEach(detail => {
+    const match = detail.textContent.toLocaleLowerCase('pt-BR').includes(term);
+    detail.hidden = !match;
+    if (match) visible += 1;
+  });
+  faqCount.textContent = `${visible} ${visible === 1 ? 'resposta' : 'respostas'}`;
+  faqEmpty.hidden = visible !== 0;
+});
+
 const cassiQuiz = [
   {
-    question: 'Se um celular não liga, ele pode ser jogado no lixo comum.',
-    answer: false,
-    explanation: 'Mesmo quebrado, o aparelho possui materiais reaproveitáveis e componentes que exigem destinação adequada.'
+    category: 'DESTINO CORRETO',
+    question: 'Qual é o destino correto para um celular quebrado?',
+    options: ['Lixo comum', 'Ponto de coleta de eletrônicos', 'Cesto de recicláveis secos'],
+    answer: 1,
+    explanation: 'Mesmo quebrado, o celular contém materiais recuperáveis e componentes que exigem destinação adequada.'
   },
   {
-    question: 'Antes de descartar um celular, é importante retirar chips e apagar os dados.',
-    answer: true,
-    explanation: 'Chips e cartões devem ser retirados. Sempre que possível, faça backup e restaure as configurações de fábrica.'
+    category: 'PRIVACIDADE',
+    question: 'O que deve ser feito antes de entregar um celular para descarte?',
+    options: ['Apenas desligar a tela', 'Retirar chips e proteger os dados', 'Quebrar o aparelho'],
+    answer: 1,
+    explanation: 'Retire chips e cartões, faça backup e restaure as configurações de fábrica sempre que possível.'
   },
   {
-    question: 'Uma bateria estufada pode ser colocada no ecoponto escolar.',
-    answer: false,
-    explanation: 'Baterias estufadas ou danificadas precisam de orientação especializada e não devem ir para o coletor escolar.'
+    category: 'SEGURANÇA',
+    question: 'Uma bateria de celular está estufada. O que fazer?',
+    options: ['Furar para esvaziar', 'Colocar no coletor escolar', 'Isolar e buscar orientação especializada'],
+    answer: 2,
+    explanation: 'Baterias estufadas apresentam risco. Não perfure, pressione, carregue nem coloque no coletor escolar.'
   },
   {
-    question: 'Se um aparelho ainda funciona, reparar ou doar pode ser melhor que reciclar.',
-    answer: true,
-    explanation: 'Prolongar a vida útil evita um descarte precoce. A reciclagem é importante quando reutilizar já não é possível.'
+    category: 'ECONOMIA CIRCULAR',
+    question: 'Um aparelho ainda funciona, mas não é mais usado. Qual é a melhor primeira opção?',
+    options: ['Doar ou reutilizar com segurança', 'Jogar fora imediatamente', 'Deixar exposto ao tempo'],
+    answer: 0,
+    explanation: 'Reparar, doar ou reutilizar prolonga a vida útil. A reciclagem vem quando o reuso já não é possível.'
+  },
+  {
+    category: 'COLETA ESCOLAR',
+    question: 'Qual item combina melhor com o ecoponto escolar Cassimiro Circular?',
+    options: ['Televisor de grande porte', 'Cabo e carregador', 'Lâmpada quebrada'],
+    answer: 1,
+    explanation: 'O ecoponto escolar foi planejado para cabos, carregadores, periféricos e pequenos eletrônicos.'
+  },
+  {
+    category: 'PREPARAÇÃO',
+    question: 'Como entregar um eletrônico no ponto de coleta?',
+    options: ['Inteiro, limpo e seco', 'Aberto e com peças soltas', 'Molhado para retirar a poeira'],
+    answer: 0,
+    explanation: 'Entregue o equipamento inteiro, limpo e seco. Não desmonte componentes por conta própria.'
+  },
+  {
+    category: 'LOGÍSTICA REVERSA',
+    question: 'O ponto mais próximo recebe todos os tipos de eletrônico automaticamente?',
+    options: ['Sim, sem exceção', 'Não; é importante confirmar os materiais aceitos', 'Apenas se o item estiver funcionando'],
+    answer: 1,
+    explanation: 'Cada ponto possui regras próprias. Confirme os itens aceitos, principalmente para volumosos e materiais danificados.'
+  },
+  {
+    category: 'IMPACTO AMBIENTAL',
+    question: 'Por que o lixo eletrônico não deve ir para o lixo comum?',
+    options: ['Porque não ocupa espaço', 'Porque mistura materiais valiosos e componentes que exigem cuidado', 'Porque todo eletrônico pode ser consertado'],
+    answer: 1,
+    explanation: 'A coleta correta permite recuperar materiais e reduz riscos causados por componentes inadequadamente descartados.'
   }
 ];
 
@@ -581,44 +987,63 @@ const quizBar = document.querySelector('#quizBar');
 const quizScore = document.querySelector('#quizScore');
 const quizFeedback = document.querySelector('#quizFeedback');
 const quizNext = document.querySelector('#quizNext');
-const quizOptions = document.querySelector('.quiz-options');
-const quizButtons = [...document.querySelectorAll('[data-quiz-answer]')];
+const quizOptions = document.querySelector('#quizOptions');
+const quizCategory = document.querySelector('#quizCategory');
+const quizStreak = document.querySelector('#quizStreak');
+const quizBest = document.querySelector('#quizBest');
+const quizShare = document.querySelector('#quizShare');
 let quizIndex = 0;
 let quizScoreValue = 0;
+let quizStreakValue = 0;
 let quizLocked = false;
 let quizFinished = false;
+
+function getQuizBest() {
+  try { return Number(localStorage.getItem('cassimiro-quiz-best-v2')) || 0; } catch { return 0; }
+}
+
+function saveQuizBest(value) {
+  try { localStorage.setItem('cassimiro-quiz-best-v2', String(value)); } catch { /* Armazenamento indisponível. */ }
+}
 
 function renderQuiz() {
   const item = cassiQuiz[quizIndex];
   quizFinished = false;
   quizLocked = false;
   quizOptions.hidden = false;
+  quizCategory.textContent = item.category;
   quizQuestion.textContent = item.question;
   quizCounter.textContent = `Pergunta ${quizIndex + 1} de ${cassiQuiz.length}`;
   quizBar.style.width = `${((quizIndex + 1) / cassiQuiz.length) * 100}%`;
   quizScore.textContent = String(quizScoreValue);
+  quizStreak.textContent = `${quizStreakValue} em sequência`;
+  quizBest.textContent = String(getQuizBest());
   quizFeedback.hidden = true;
   quizFeedback.className = 'quiz-feedback';
   quizNext.hidden = true;
-  quizNext.innerHTML = `${quizIndex === cassiQuiz.length - 1 ? 'Ver resultado' : 'Próxima pergunta'} <svg><use href="#i-arrow"></use></svg>`;
-  quizButtons.forEach(button => {
-    button.disabled = false;
-    button.classList.remove('correct', 'wrong');
-    button.removeAttribute('aria-pressed');
-  });
+  quizShare.hidden = true;
+  quizNext.textContent = quizIndex === cassiQuiz.length - 1 ? 'Ver resultado' : 'Próxima pergunta';
+  quizOptions.innerHTML = item.options.map((option, index) => `<button type="button" data-quiz-answer="${index}"><span>${String.fromCharCode(65 + index)}</span>${option}</button>`).join('');
 }
 
-quizButtons.forEach(button => {
-  button.addEventListener('click', () => {
+quizOptions?.addEventListener('click', event => {
+  const button = event.target.closest('[data-quiz-answer]');
+  if (!button) return;
     if (quizLocked || quizFinished) return;
     quizLocked = true;
-    const selectedAnswer = button.dataset.quizAnswer === 'true';
+    const selectedAnswer = Number(button.dataset.quizAnswer);
     const item = cassiQuiz[quizIndex];
     const correct = selectedAnswer === item.answer;
-    if (correct) quizScoreValue += 1;
+    if (correct) {
+      quizScoreValue += 1;
+      quizStreakValue += 1;
+    } else {
+      quizStreakValue = 0;
+    }
     quizScore.textContent = String(quizScoreValue);
-    quizButtons.forEach(option => {
-      const optionAnswer = option.dataset.quizAnswer === 'true';
+    quizStreak.textContent = `${quizStreakValue} em sequência`;
+    [...quizOptions.querySelectorAll('[data-quiz-answer]')].forEach(option => {
+      const optionAnswer = Number(option.dataset.quizAnswer);
       option.disabled = true;
       option.setAttribute('aria-pressed', String(option === button));
       if (optionAnswer === item.answer) option.classList.add('correct');
@@ -628,7 +1053,6 @@ quizButtons.forEach(button => {
     quizFeedback.innerHTML = `<strong>${correct ? 'Acertou!' : 'Quase!'}</strong><span>${item.explanation}</span>`;
     quizFeedback.hidden = false;
     quizNext.hidden = false;
-  });
 });
 
 function finishQuiz() {
@@ -637,22 +1061,29 @@ function finishQuiz() {
   quizCounter.textContent = 'Quiz concluído';
   quizBar.style.width = '100%';
   quizQuestion.textContent = `Você acertou ${quizScoreValue} de ${cassiQuiz.length}.`;
+  const previousBest = getQuizBest();
+  if (quizScoreValue > previousBest) saveQuizBest(quizScoreValue);
+  quizBest.textContent = String(Math.max(previousBest, quizScoreValue));
   const message = quizScoreValue === cassiQuiz.length
-    ? 'Excelente! Você já sabe como tornar o descarte eletrônico mais seguro.'
-    : quizScoreValue >= 2
-      ? 'Muito bem! Revise os guias e você estará pronto para orientar outras pessoas.'
+    ? 'Medalha Circular! Você dominou o descarte eletrônico responsável.'
+    : quizScoreValue >= 6
+      ? 'Guardião do Ecoponto! Você está pronto para orientar outras pessoas.'
+      : quizScoreValue >= 4
+        ? 'Muito bem! Você já conhece os cuidados essenciais.'
       : 'Bom começo! Releia os guias rápidos e tente outra vez.';
   quizFeedback.className = 'quiz-feedback result';
-  quizFeedback.innerHTML = `<strong>${message}</strong><span>Conhecimento também entra em circulação.</span>`;
+  quizFeedback.innerHTML = `<strong>${message}</strong><span>${quizScoreValue > previousBest ? 'Novo recorde! ' : ''}Conhecimento também entra em circulação.</span>`;
   quizFeedback.hidden = false;
-  quizNext.innerHTML = 'Refazer quiz <svg><use href="#i-recycle"></use></svg>';
+  quizNext.textContent = 'Refazer quiz';
   quizNext.hidden = false;
+  quizShare.hidden = false;
 }
 
 quizNext?.addEventListener('click', () => {
   if (quizFinished) {
     quizIndex = 0;
     quizScoreValue = 0;
+    quizStreakValue = 0;
     renderQuiz();
     return;
   }
@@ -662,6 +1093,20 @@ quizNext?.addEventListener('click', () => {
   }
   quizIndex += 1;
   renderQuiz();
+});
+
+quizShare?.addEventListener('click', async () => {
+  const text = `Fiz ${quizScoreValue} de ${cassiQuiz.length} pontos no Desafio do Cassi sobre descarte eletrônico. Teste você também no Cassimiro Circular!`;
+  const data = { title: 'Desafio do Cassi', text, url: location.href.split('#')[0] + '#aprenda' };
+  try {
+    if (navigator.share) await navigator.share(data);
+    else {
+      await navigator.clipboard.writeText(`${text} ${data.url}`);
+      showToast('Resultado copiado para compartilhar.');
+    }
+  } catch (error) {
+    if (error.name !== 'AbortError') showToast('Não foi possível compartilhar agora.');
+  }
 });
 
 renderLesson('preparar');
