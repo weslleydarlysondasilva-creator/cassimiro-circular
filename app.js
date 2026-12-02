@@ -482,7 +482,8 @@ document.querySelector('#mapSort')?.addEventListener('change', event => {
 document.querySelector('#useDiscardList')?.addEventListener('click', () => {
   const plan = getMapPlan();
   if (!plan.total) {
-    showToast('Monte sua lista na área Aprenda para receber recomendações personalizadas.');
+    showToast('Monte sua lista para receber recomendações personalizadas.');
+    setRoute('descarte');
     return;
   }
   useDiscardPlan = !useDiscardPlan;
@@ -516,7 +517,7 @@ installButton.addEventListener('click', async () => {
 
 window.addEventListener('appinstalled', () => { installButton.hidden = true; });
 
-const validRoutes = ['inicio', 'mapa', 'ecoponto', 'aprenda', 'sobre'];
+const validRoutes = ['inicio', 'mapa', 'descarte', 'ecoponto', 'aprenda', 'sobre'];
 const navLinks = document.querySelectorAll('[data-route]');
 const views = document.querySelectorAll('[data-view]');
 const toast = document.querySelector('#toast');

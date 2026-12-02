@@ -66,6 +66,13 @@ MAPA INTELIGENTE — VERSÃO 13.0
 - Todos os pontos podem ser compartilhados com endereço, materiais recebidos e link de rota.
 - O mapa mantém filtros por categoria, busca por bairro ou material e rotas para Google Maps e Mapas no iPhone.
 
+ABA MEU DESCARTE — VERSÃO 14.0
+- A ferramenta de planejamento saiu da área Aprenda e ganhou uma aba exclusiva na navegação.
+- A nova página apresenta benefícios de uso, orientação do Cassi e acesso mais direto à criação da lista.
+- Lista, quantidades, cuidados personalizados, compartilhamento e integração com o mapa foram preservados.
+- A aba Aprenda ficou concentrada nos guias, destino certo, ciclo responsável, perguntas e quiz.
+- A navegação inferior foi adaptada para seis áreas sem perder o uso em telas pequenas.
+
 CASSI EXPLICA — VERSÃO 9.0
 - A aba Aprenda foi totalmente redesenhada com o mascote Cassi integrado ao conteúdo.
 - A imagem do mascote foi otimizada em WebP para manter alta qualidade com carregamento rápido.
