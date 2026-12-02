@@ -11,7 +11,7 @@
   <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png">
   <link rel="preconnect" href="https://unpkg.com">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
-  <link rel="stylesheet" href="./styles.css?v=13.0">
+  <link rel="stylesheet" href="./styles.css?v=12.0">
 </head>
 <body>
   <svg class="svg-sprite" aria-hidden="true">
@@ -46,8 +46,6 @@
     <symbol id="i-keyboard" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M6 9h.01M10 9h.01M14 9h.01M18 9h.01M6 13h.01M10 13h.01M14 13h.01M18 13h.01M7 16h10"/></symbol>
     <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M8 4h8v4c0 4-2 6-4 6s-4-2-4-6zM8 6H4v2c0 2 1 4 4 4M16 6h4v2c0 2-1 4-4 4M12 14v4M8 21h8M9 18h6"/></symbol>
     <symbol id="i-spark" viewBox="0 0 24 24"><path d="m12 2 1.4 5.6L19 9l-5.6 1.4L12 16l-1.4-5.6L5 9l5.6-1.4zM19 16l.7 2.3L22 19l-2.3.7L19 22l-.7-2.3L16 19l2.3-.7z"/></symbol>
-    <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></symbol>
-    <symbol id="i-sort" viewBox="0 0 24 24"><path d="M8 6h12M8 12h8M8 18h4M3 4v16M1 18l2 2 2-2"/></symbol>
   </svg>
 
   <div class="app-shell">
@@ -126,15 +124,9 @@
             <label class="search-box"><svg><use href="#i-search"></use></svg><input id="searchInput" type="search" placeholder="Buscar local, bairro ou material" aria-label="Buscar ponto de coleta"></label>
             <div class="filters" role="group" aria-label="Filtrar pontos por categoria"><button class="filter active" data-filter="all">Todos</button><button class="filter" data-filter="electronics">Eletrônicos</button><button class="filter" data-filter="mobile">Celulares</button><button class="filter" data-filter="batteries">Pilhas</button><button class="filter" data-filter="lamps">Lâmpadas</button></div>
           </div>
-          <div class="map-smart-tools">
-            <button type="button" class="plan-map-filter" id="useDiscardList"><span><svg><use href="#i-guide"></use></svg></span><span><small>RECOMENDAÇÃO PERSONALIZADA</small><strong>Usar meu descarte</strong></span><b id="mapPlanCount">0</b></button>
-            <label class="sort-control"><svg><use href="#i-sort"></use></svg><span><small>ORDENAR PONTOS</small><select id="mapSort" aria-label="Ordenar pontos de coleta"><option value="recommended">Mais recomendados</option><option value="distance">Mais próximos</option><option value="name">Ordem alfabética</option></select></span></label>
-            <div class="map-live-status"><span><svg><use href="#i-target"></use></svg></span><div><small>MAPA INTELIGENTE</small><strong id="mapModeLabel">Mostrando todos os pontos</strong></div></div>
-          </div>
           <div class="map-legend"><span><i class="legend-dot verified"></i> Confirmação atual</span><span><i class="legend-dot recent"></i> Ponto público confirmado em 2025</span><span><i class="legend-dot confirm"></i> Registro anterior: confirme</span><span><i class="legend-dot project"></i> Projeto escolar</span></div>
           <div class="audit-banner"><span>MAPA AUDITADO</span><p>Rotas abertas pelo nome completo e pelo endereço institucional, evitando direcionamentos para coordenadas genéricas.</p></div>
           <div id="locationMessage" class="location-message" hidden></div>
-          <aside class="nearest-card" id="nearestCard" hidden aria-live="polite"><span><svg><use href="#i-location"></use></svg></span><div><small>PONTO MAIS PRÓXIMO</small><strong id="nearestName">Localizando…</strong><p id="nearestDetail"></p></div><button type="button" id="nearestRoute"><svg><use href="#i-route"></use></svg> Abrir rota</button></aside>
           <div class="map-workspace"><div id="map" aria-label="Mapa interativo com pontos de coleta em Petrolina"></div><aside class="results-pane"><div class="results-head"><strong>7 locais pesquisados</strong><small>Revisão territorial · nov/2026</small></div><div id="results" class="results" aria-live="polite"></div></aside></div>
           <div class="safe-note"><svg><use href="#i-alert"></use></svg><p><strong>Como interpretar:</strong> o marcador indica o edifício, campus ou acesso ao estabelecimento. O coletor pode ficar em uma área interna. Pontos com selo amarelo possuem registro institucional anterior e devem ser confirmados por telefone.</p></div>
         </section>
@@ -328,6 +320,6 @@
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <noscript>Ative o JavaScript para visualizar o mapa e navegar pelo aplicativo.</noscript>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
-  <script src="./app.js?v=13.0"></script>
+  <script src="./app.js?v=12.0"></script>
 </body>
 </html>

@@ -147,9 +147,6 @@ const categoryLabels = {
 let activeFilter = 'all';
 let query = '';
 let userPosition = null;
-let mapSortMode = 'recommended';
-let useDiscardPlan = false;
-let nearestPointId = null;
 let deferredInstallPrompt = null;
 
 const resultsEl = document.querySelector('#results');
@@ -159,35 +156,7 @@ const installButton = document.querySelector('#installButton');
 const hasLeaflet = typeof window.L !== 'undefined';
 let map = null;
 let mapBounds = null;
-let userMarker = null;
 const markers = new Map();
-
-const planItemCategories = {
-  celulares: ['electronics', 'mobile'],
-  cabos: ['electronics', 'mobile'],
-  perifericos: ['electronics'],
-  notebooks: ['electronics', 'mobile'],
-  pilhas: ['batteries'],
-  baterias: ['batteries'],
-  grandes: ['electronics'],
-  lampadas: ['lamps']
-};
-
-function getMapPlan() {
-  try {
-    const saved = JSON.parse(localStorage.getItem('cassimiro-meu-descarte-v1') || '{}');
-    const selected = Object.entries(saved).filter(([key, quantity]) => planItemCategories[key] && Number(quantity) > 0);
-    const categories = [...new Set(selected.flatMap(([key]) => planItemCategories[key]))];
-    return {
-      total: selected.reduce((sum, [, quantity]) => sum + Number(quantity), 0),
-      itemTypes: selected.length,
-      categories,
-      hasDamagedBattery: Number(saved.baterias) > 0
-    };
-  } catch {
-    return { total: 0, itemTypes: 0, categories: [], hasDamagedBattery: false };
-  }
-}
 
 const visitorCounter = {
   key: 'cassimiro_circular_erefemac_tcf_2026_v1_9b',
@@ -299,69 +268,27 @@ function distanceKm(a, b) {
 
 function filteredPoints() {
   const normalizedQuery = normalize(query);
-  const plan = getMapPlan();
   return points
     .filter(point => activeFilter === 'all' || point.categories.includes(activeFilter))
-    .filter(point => !useDiscardPlan || !plan.categories.length || plan.categories.some(category => point.categories.includes(category)))
     .filter(point => !normalizedQuery || normalize(`${point.name} ${point.address} ${point.accepts} ${point.status}`).includes(normalizedQuery))
-    .map(point => ({
-      ...point,
-      distance: userPosition ? distanceKm(userPosition, point) : null,
-      matchCount: plan.categories.filter(category => point.categories.includes(category)).length,
-      requestedCount: plan.categories.length
-    }))
+    .map(point => ({ ...point, distance: userPosition ? distanceKm(userPosition, point) : null }))
     .sort((a, b) => {
-      if (mapSortMode === 'name') return a.name.localeCompare(b.name, 'pt-BR');
-      if (mapSortMode === 'distance' && userPosition) return a.distance - b.distance;
-      if (useDiscardPlan && a.matchCount !== b.matchCount) return b.matchCount - a.matchCount;
-      const confidenceRank = { verified: 0, recent: 1, project: 2, confirm: 3 };
-      if (confidenceRank[a.confidence] !== confidenceRank[b.confidence]) return confidenceRank[a.confidence] - confidenceRank[b.confidence];
-      if (!useDiscardPlan && a.featured !== b.featured) return a.featured ? -1 : 1;
-      if (userPosition) return a.distance - b.distance;
-      return a.name.localeCompare(b.name, 'pt-BR');
+      if (a.featured !== b.featured) return a.featured ? -1 : 1;
+      return userPosition ? a.distance - b.distance : a.name.localeCompare(b.name, 'pt-BR');
     });
-}
-
-function updateMapPlannerButton() {
-  const plan = getMapPlan();
-  const button = document.querySelector('#useDiscardList');
-  const count = document.querySelector('#mapPlanCount');
-  if (!button || !count) return;
-  count.textContent = String(plan.total);
-  button.classList.toggle('active', useDiscardPlan && plan.total > 0);
-  button.querySelector('strong').textContent = plan.total ? (useDiscardPlan ? 'Meu descarte aplicado' : 'Usar meu descarte') : 'Monte sua lista primeiro';
-}
-
-function updateNearestCard(filtered) {
-  const card = document.querySelector('#nearestCard');
-  if (!card) return;
-  if (!userPosition || !filtered.length) {
-    card.hidden = true;
-    nearestPointId = null;
-    return;
-  }
-  const nearest = [...filtered].sort((a, b) => a.distance - b.distance)[0];
-  nearestPointId = nearest.id;
-  document.querySelector('#nearestName').textContent = nearest.name;
-  document.querySelector('#nearestDetail').textContent = `${nearest.distance.toFixed(1)} km em linha reta · ${nearest.address}`;
-  card.hidden = false;
 }
 
 function render() {
   const filtered = filteredPoints();
-  const plan = getMapPlan();
-  const nearestId = userPosition && filtered.length ? [...filtered].sort((a, b) => a.distance - b.distance)[0].id : null;
   const resultsTitle = document.querySelector('.results-head strong');
   if (resultsTitle) resultsTitle.textContent = `${filtered.length} ${filtered.length === 1 ? 'local encontrado' : 'locais encontrados'}`;
   resultsEl.innerHTML = filtered.length ? filtered.map(point => `
-    <article class="result-card${point.featured ? ' school-point' : ''}${point.id === nearestId ? ' nearest-point' : ''}" id="card-${point.id}">
+    <article class="result-card${point.featured ? ' school-point' : ''}" id="card-${point.id}">
       <div class="result-top">
         <div><h3>${point.name}</h3><p>${point.address}</p></div>
         ${point.distance !== null ? `<span class="distance">${point.distance.toFixed(1)} km</span>` : ''}
       </div>
       ${point.featured ? '<span class="school-badge">Nosso ecoponto</span>' : ''}
-      ${point.id === nearestId ? '<span class="nearest-badge"><svg class="icon"><use href="#i-target"></use></svg> Mais próximo</span>' : ''}
-      ${useDiscardPlan && point.requestedCount ? `<span class="match-badge"><svg class="icon"><use href="#i-check"></use></svg> Compatível com ${point.matchCount} de ${point.requestedCount} categorias da sua lista</span>` : ''}
       <span class="verification-badge ${point.confidence}">${point.confidence === 'confirm' ? '!' : '✓'} ${point.verification}</span>
       <div class="tags">${point.categories.map(cat => `<span class="tag">${categoryLabels[cat]}</span>`).join('')}</div>
       <p><strong>Recebe:</strong> ${point.accepts}</p>
@@ -371,7 +298,6 @@ function render() {
         <a href="${routeUrl(point)}" target="_blank" rel="noopener"><svg class="icon"><use href="#i-route"></use></svg>Google Maps</a>
         <a href="${appleMapsUrl(point)}" target="_blank" rel="noopener"><svg class="icon"><use href="#i-route"></use></svg>Mapas no iPhone</a>
         ${hasLeaflet ? `<button type="button" data-point="${point.id}"><svg class="icon"><use href="#i-map"></use></svg>Ver no mapa</button>` : ''}
-        <button type="button" data-share-point="${point.id}"><svg class="icon"><use href="#i-share"></use></svg>Compartilhar</button>
         <a href="${point.sourceUrl}" target="_blank" rel="noopener" title="${point.source}">Fonte ↗</a>
       </div>
     </article>
@@ -387,32 +313,6 @@ function render() {
   }
 
   document.querySelectorAll('[data-point]').forEach(button => button.addEventListener('click', () => showOnMap(button.dataset.point)));
-  document.querySelectorAll('[data-share-point]').forEach(button => button.addEventListener('click', () => shareCollectionPoint(button.dataset.sharePoint)));
-  const modeLabel = document.querySelector('#mapModeLabel');
-  if (modeLabel) {
-    if (useDiscardPlan && plan.total) modeLabel.textContent = `${plan.total} itens · pontos compatíveis primeiro`;
-    else if (mapSortMode === 'distance' && userPosition) modeLabel.textContent = 'Pontos ordenados pela sua distância';
-    else if (mapSortMode === 'name') modeLabel.textContent = 'Pontos em ordem alfabética';
-    else modeLabel.textContent = 'Pontos verificados em destaque';
-  }
-  updateMapPlannerButton();
-  updateNearestCard(filtered);
-}
-
-async function shareCollectionPoint(id) {
-  const point = points.find(item => item.id === id);
-  if (!point) return;
-  const text = `${point.name}\n${point.address}\nRecebe: ${point.accepts}`;
-  const data = { title: point.name, text, url: routeUrl(point) };
-  try {
-    if (navigator.share) await navigator.share(data);
-    else {
-      await navigator.clipboard.writeText(`${text}\nRota: ${data.url}`);
-      showToast('Ponto de coleta copiado para compartilhar.');
-    }
-  } catch (error) {
-    if (error.name !== 'AbortError') showToast('Não foi possível compartilhar este ponto agora.');
-  }
 }
 
 function showOnMap(id) {
@@ -443,7 +343,7 @@ searchInput.addEventListener('input', event => {
   render();
 });
 
-function requestUserLocation() {
+document.querySelector('#nearMe').addEventListener('click', () => {
   if (!navigator.geolocation) {
     locationMessage.hidden = false;
     locationMessage.textContent = 'Este navegador não oferece acesso à localização.';
@@ -453,48 +353,15 @@ function requestUserLocation() {
   locationMessage.textContent = 'Buscando sua localização…';
   navigator.geolocation.getCurrentPosition(position => {
     userPosition = { lat: position.coords.latitude, lng: position.coords.longitude };
-    mapSortMode = 'distance';
-    document.querySelector('#mapSort').value = 'distance';
     if (hasLeaflet) {
-      if (userMarker) userMarker.remove();
-      userMarker = L.circleMarker([userPosition.lat, userPosition.lng], { radius: 9, weight: 3, color: '#fff', fillColor: '#06a7b5', fillOpacity: 1 }).addTo(map).bindPopup('Você está aqui');
+      L.circleMarker([userPosition.lat, userPosition.lng], { radius: 8, color: '#071a3b', fillColor: '#06a7b5', fillOpacity: 1 }).addTo(map).bindPopup('Você está aqui');
       map.setView([userPosition.lat, userPosition.lng], 14);
     }
+    locationMessage.textContent = 'Pontos organizados do mais próximo ao mais distante.';
     render();
-    const nearest = filteredPoints()[0];
-    locationMessage.textContent = nearest ? `Localização encontrada. O ponto mais próximo está a aproximadamente ${nearest.distance.toFixed(1)} km em linha reta.` : 'Localização encontrada.';
   }, () => {
     locationMessage.textContent = 'Não foi possível acessar sua localização. Verifique a permissão do navegador.';
   }, { enableHighAccuracy: true, timeout: 10000 });
-}
-
-document.querySelector('#nearMe').addEventListener('click', requestUserLocation);
-
-document.querySelector('#mapSort')?.addEventListener('change', event => {
-  mapSortMode = event.target.value;
-  if (mapSortMode === 'distance' && !userPosition) {
-    requestUserLocation();
-    return;
-  }
-  render();
-});
-
-document.querySelector('#useDiscardList')?.addEventListener('click', () => {
-  const plan = getMapPlan();
-  if (!plan.total) {
-    showToast('Monte sua lista na área Aprenda para receber recomendações personalizadas.');
-    return;
-  }
-  useDiscardPlan = !useDiscardPlan;
-  activeFilter = 'all';
-  document.querySelectorAll('.filter').forEach(button => button.classList.toggle('active', button.dataset.filter === 'all'));
-  render();
-  if (plan.hasDamagedBattery && useDiscardPlan) showToast('Atenção: baterias danificadas exigem confirmação especializada antes do transporte.');
-});
-
-document.querySelector('#nearestRoute')?.addEventListener('click', () => {
-  const point = points.find(item => item.id === nearestPointId);
-  if (point) window.open(routeUrl(point), '_blank', 'noopener');
 });
 
 window.addEventListener('beforeinstallprompt', event => {
@@ -540,13 +407,10 @@ function setRoute(route, updateHash = true) {
   if (updateHash && location.hash !== `#${nextRoute}`) history.pushState(null, '', `#${nextRoute}`);
   document.querySelector('.app-stage')?.scrollTo({ top: 0, behavior: 'auto' });
   window.scrollTo({ top: 0, behavior: 'auto' });
-  if (nextRoute === 'mapa') {
-    render();
-    if (hasLeaflet) requestAnimationFrame(() => {
-      map.invalidateSize();
-      if (mapBounds && !userPosition) map.fitBounds(mapBounds.pad(0.16), { maxZoom: 14 });
-    });
-  }
+  if (nextRoute === 'mapa' && hasLeaflet) requestAnimationFrame(() => {
+    map.invalidateSize();
+    if (mapBounds) map.fitBounds(mapBounds.pad(0.16), { maxZoom: 14 });
+  });
 }
 
 navLinks.forEach(link => link.addEventListener('click', event => {
