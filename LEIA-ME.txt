@@ -73,6 +73,14 @@ ABA MEU DESCARTE — VERSÃO 14.0
 - A aba Aprenda ficou concentrada nos guias, destino certo, ciclo responsável, perguntas e quiz.
 - A navegação inferior foi adaptada para seis áreas sem perder o uso em telas pequenas.
 
+INÍCIO INTELIGENTE — VERSÃO 15.0
+- A tela inicial passou a funcionar como central de acesso às principais áreas do aplicativo.
+- Quatro atalhos levam diretamente para Meu descarte, Mapa, Aprenda e Ecoponto.
+- O resumo da lista salva mostra itens, categorias e alertas importantes sem exigir cadastro.
+- Um ponto de coleta é recomendado automaticamente conforme as categorias presentes na lista.
+- O Cassi apresenta dicas rápidas que podem ser alternadas pelo usuário.
+- Um cartão orienta a instalação do aplicativo e reconhece quando ele já está instalado.
+
 CASSI EXPLICA — VERSÃO 9.0
 - A aba Aprenda foi totalmente redesenhada com o mascote Cassi integrado ao conteúdo.
 - A imagem do mascote foi otimizada em WebP para manter alta qualidade com carregamento rápido.

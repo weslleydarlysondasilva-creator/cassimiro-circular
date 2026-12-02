@@ -502,9 +502,10 @@ window.addEventListener('beforeinstallprompt', event => {
   event.preventDefault();
   deferredInstallPrompt = event;
   installButton.hidden = false;
+  updateHomeInstallCard();
 });
 
-installButton.addEventListener('click', async () => {
+async function requestAppInstall() {
   if (!deferredInstallPrompt) {
     showToast('No iPhone, use Compartilhar → Adicionar à Tela de Início. No Android, abra o menu do navegador → Instalar app.');
     return;
@@ -513,9 +514,15 @@ installButton.addEventListener('click', async () => {
   await deferredInstallPrompt.userChoice;
   deferredInstallPrompt = null;
   installButton.hidden = true;
-});
+  updateHomeInstallCard();
+}
 
-window.addEventListener('appinstalled', () => { installButton.hidden = true; });
+installButton.addEventListener('click', requestAppInstall);
+
+window.addEventListener('appinstalled', () => {
+  installButton.hidden = true;
+  updateHomeInstallCard(true);
+});
 
 const validRoutes = ['inicio', 'mapa', 'descarte', 'ecoponto', 'aprenda', 'sobre'];
 const navLinks = document.querySelectorAll('[data-route]');
@@ -820,6 +827,88 @@ function loadDiscardPlan() {
 
 let discardPlan = loadDiscardPlan();
 let plannerSavedTimer = null;
+let homeRecommendedPointId = 'river-shopping';
+let homeTipIndex = 0;
+
+const homeCassiTips = [
+  'Se o aparelho ainda funciona, consertar ou doar pode ser melhor do que reciclar.',
+  'Retire chips e cartões de memória antes de entregar celulares e tablets.',
+  'Nunca perfure, aperte ou coloque uma bateria estufada no ecoponto escolar.',
+  'Mantenha cabos, carregadores e eletrônicos secos e sem desmontar.',
+  'Lâmpadas precisam ser transportadas sem quebrar, de preferência na embalagem original.',
+  'Confirme os materiais aceitos e o horário do ponto antes de sair de casa.'
+];
+
+function updateHomeInstallCard(installed = matchMedia('(display-mode: standalone)').matches) {
+  const title = document.querySelector('#homeInstallTitle');
+  const text = document.querySelector('#homeInstallText');
+  const button = document.querySelector('#homeInstallButton');
+  if (!title || !text || !button) return;
+  if (installed) {
+    title.textContent = 'Aplicativo instalado.';
+    text.textContent = 'O Cassimiro Circular já está disponível na sua tela inicial.';
+    button.textContent = 'Pronto para usar';
+    button.disabled = true;
+    return;
+  }
+  title.textContent = deferredInstallPrompt ? 'Instale o Cassimiro Circular.' : 'Leve o app com você.';
+  text.textContent = deferredInstallPrompt ? 'Instale com um toque e acesse como qualquer outro aplicativo.' : 'Adicione o Cassimiro Circular à tela inicial do celular.';
+  button.textContent = deferredInstallPrompt ? 'Instalar aplicativo' : 'Como instalar';
+  button.disabled = false;
+}
+
+function renderHomeDashboard() {
+  const selected = Object.entries(discardPlan).filter(([, quantity]) => quantity > 0);
+  const total = selected.reduce((sum, [, quantity]) => sum + quantity, 0);
+  const requestedCategories = [...new Set(selected.flatMap(([key]) => planItemCategories[key] || []))];
+  const hasDamagedBattery = Number(discardPlan.baterias) > 0;
+
+  const planBadge = document.querySelector('#homePlanBadge');
+  const planTitle = document.querySelector('#homePlanTitle');
+  const planText = document.querySelector('#homePlanText');
+  const planTotal = document.querySelector('#homePlanTotal');
+  const planCategories = document.querySelector('#homePlanCategories');
+  const planAction = document.querySelector('#homePlanAction');
+  if (planBadge && planTitle && planText && planTotal && planCategories && planAction) {
+    planTotal.textContent = String(total);
+    planCategories.textContent = String(selected.length);
+    planBadge.textContent = total ? 'Salva no aparelho' : 'Ainda não iniciada';
+    planTitle.textContent = total ? `${total} ${total === 1 ? 'item aguarda' : 'itens aguardam'} descarte.` : 'Comece seu descarte.';
+    planText.textContent = hasDamagedBattery
+      ? 'Sua lista inclui bateria danificada. Procure orientação especializada antes de transportar.'
+      : total
+        ? 'Sua lista está pronta. Revise os cuidados e veja os pontos compatíveis antes de sair.'
+        : 'Adicione os eletrônicos que você tem em casa para receber orientações personalizadas.';
+    planAction.textContent = total ? 'Abrir minha lista' : 'Montar minha lista';
+  }
+
+  const confidenceWeight = { verified: 4, recent: 3, project: 2, confirm: 1 };
+  let recommended = points.find(point => point.id === 'river-shopping') || points[0];
+  let matchCount = 0;
+  if (requestedCategories.length) {
+    const ranked = points.map(point => ({
+      point,
+      matchCount: requestedCategories.filter(category => point.categories.includes(category)).length,
+      confidence: confidenceWeight[point.confidence] || 0
+    })).sort((a, b) => b.matchCount - a.matchCount || b.confidence - a.confidence || Number(b.point.id === 'river-shopping') - Number(a.point.id === 'river-shopping'));
+    recommended = ranked[0].point;
+    matchCount = ranked[0].matchCount;
+  }
+  homeRecommendedPointId = recommended.id;
+  const recommendName = document.querySelector('#homeRecommendName');
+  const recommendAddress = document.querySelector('#homeRecommendAddress');
+  const recommendBadge = document.querySelector('#homeRecommendBadge');
+  const recommendReason = document.querySelector('#homeRecommendReason span');
+  if (recommendName && recommendAddress && recommendBadge && recommendReason) {
+    recommendName.textContent = recommended.name;
+    recommendAddress.textContent = recommended.address;
+    recommendBadge.textContent = requestedCategories.length ? `${matchCount} de ${requestedCategories.length} categorias` : 'Opção completa';
+    recommendReason.textContent = requestedCategories.length
+      ? `Este ponto é compatível com ${matchCount} ${matchCount === 1 ? 'categoria' : 'categorias'} da sua lista. Confirme o recebimento antes da visita.`
+      : 'Recebe diferentes categorias de resíduos eletrônicos. Monte sua lista para personalizar a indicação.';
+  }
+  updateHomeInstallCard();
+}
 
 function persistDiscardPlan() {
   try { localStorage.setItem(discardPlanKey, JSON.stringify(discardPlan)); } catch { /* Armazenamento indisponível. */ }
@@ -862,6 +951,7 @@ function renderDiscardPlan(save = false) {
   }
 
   if (save) persistDiscardPlan();
+  renderHomeDashboard();
 }
 
 document.querySelector('.planner-catalog')?.addEventListener('click', event => {
@@ -903,6 +993,14 @@ document.querySelector('#shareDiscard')?.addEventListener('click', async () => {
     if (error.name !== 'AbortError') showToast('Não foi possível compartilhar agora.');
   }
 });
+
+document.querySelector('#nextCassiTip')?.addEventListener('click', () => {
+  homeTipIndex = (homeTipIndex + 1) % homeCassiTips.length;
+  document.querySelector('#homeCassiTip').textContent = homeCassiTips[homeTipIndex];
+});
+
+document.querySelector('#homeRecommendedMap')?.addEventListener('click', () => showOnMap(homeRecommendedPointId));
+document.querySelector('#homeInstallButton')?.addEventListener('click', requestAppInstall);
 
 renderDiscardPlan();
 
