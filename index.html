@@ -11,7 +11,7 @@
   <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png">
   <link rel="preconnect" href="https://unpkg.com">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
-  <link rel="stylesheet" href="./styles.css?v=16.0">
+  <link rel="stylesheet" href="./styles.css?v=17.0">
 </head>
 <body>
   <svg class="svg-sprite" aria-hidden="true">
@@ -80,7 +80,7 @@
 
       <main class="views">
         <section id="inicio" class="view active" data-view="inicio">
-          <div class="view-kicker"><span>Olá, comunidade Cassimiro!</span><b>♻</b></div>
+          <div class="view-kicker"><span class="cassi-greeting"><img class="cassi-pose" src="./assets/cassi-recebe.webp" width="48" height="48" decoding="async" alt="">Olá, comunidade Cassimiro!</span><b>♻</b></div>
           <div class="home-hero">
             <div class="home-hero-copy">
               <span class="mini-label">CASSIMIRO CIRCULAR</span>
@@ -151,7 +151,7 @@
         </section>
 
         <section id="mapa" class="view" data-view="mapa" hidden>
-          <div class="view-header"><div><span class="mini-label">DESCARTE EM PETROLINA</span><h1>Encontre o destino certo.</h1><p>Pesquise, filtre e abra a rota até o ponto mais adequado para o seu material.</p></div><button id="nearMe" class="location-action"><svg><use href="#i-location"></use></svg>Mais próximos</button></div>
+          <div class="view-header"><div class="cassi-heading"><img class="cassi-pose" src="./assets/cassi-localiza.webp" width="80" height="80" decoding="async" alt=""><div><span class="mini-label">DESCARTE EM PETROLINA</span><h1>Encontre o destino certo.</h1><p>Pesquise, filtre e abra a rota até o ponto mais adequado para o seu material.</p></div></div><button id="nearMe" class="location-action"><svg><use href="#i-location"></use></svg>Mais próximos</button></div>
           <div class="map-controls">
             <label class="search-box"><svg><use href="#i-search"></use></svg><input id="searchInput" type="search" placeholder="Buscar local, bairro ou material" aria-label="Buscar ponto de coleta"></label>
             <div class="filters" role="group" aria-label="Filtrar pontos por categoria"><button class="filter active" data-filter="all">Todos</button><button class="filter" data-filter="electronics">Eletrônicos</button><button class="filter" data-filter="mobile">Celulares</button><button class="filter" data-filter="batteries">Pilhas</button><button class="filter" data-filter="lamps">Lâmpadas</button></div>
@@ -179,6 +179,7 @@
             </div>
             <div class="project-story">
               <span class="story-label">DO PROTÓTIPO À PERMANÊNCIA</span><h2>Construído para continuar.</h2><p>O ecoponto será apresentado em outubro e permanecerá na escola para receber materiais da comunidade escolar e do entorno.</p>
+              <div class="cassi-example"><img class="cassi-pose" src="./assets/cassi-acao.webp" width="76" height="76" decoding="async" alt=""><p><strong>Cassi em ação</strong><br>Teclado sem uso? O compartimento de periféricos é o lugar dele.</p></div>
               <div class="feature-list"><div><span>01</span><p><strong>Baixo custo</strong>Uso de lixeiras plásticas comuns e base reaproveitada.</p></div><div><span>02</span><p><strong>Fácil compreensão</strong>Cores, ícones e textos identificam cada compartimento.</p></div><div><span>03</span><p><strong>Impacto real</strong>O produto continuará funcionando depois da apresentação.</p></div></div>
             </div>
           </div>
@@ -193,7 +194,7 @@
               <p>Organize os eletrônicos que você tem em casa, veja os cuidados necessários e encontre pontos compatíveis no mapa.</p>
               <div class="discard-benefits"><span><svg><use href="#i-check"></use></svg> Salvo no celular</span><span><svg><use href="#i-users"></use></svg> Sem cadastro</span><span><svg><use href="#i-share"></use></svg> Compartilhável</span></div>
             </div>
-            <div class="discard-hero-cassi"><img src="./assets/cassi-mascote.webp" alt="Cassi ajudando a organizar uma lista de descarte" width="760" height="808"><div><small>CASSI ORGANIZA</small><strong>Separe agora. Descarte com segurança.</strong></div></div>
+            <div class="discard-hero-cassi cassi-organizer"><img class="cassi-pose" src="./assets/cassi-organiza.webp" width="136" height="136" decoding="async" alt=""><div><small>CASSI ORGANIZA</small><strong>Separe agora. Descarte com segurança.</strong></div></div>
           </div>
           <div class="learn-section-head"><div><span>MONTE SUA LISTA</span><h2 id="myDiscardTitle">O que você quer descartar?</h2></div><p>Adicione os itens e as quantidades. O preparo da sua lista acontece automaticamente.</p></div>
           <div class="planner-shell">
@@ -209,7 +210,7 @@
             </div>
             <aside class="planner-summary" aria-live="polite">
               <div class="planner-summary-head"><div><small>SUA LISTA</small><h3>Meu descarte</h3></div><span id="plannerSaved"><svg><use href="#i-check"></use></svg> Salva no aparelho</span></div>
-              <div class="planner-empty" id="plannerEmpty"><img src="./assets/cassi-mascote.webp" alt="Cassi aguardando a criação da lista de descarte" width="760" height="808"><strong>Sua lista está vazia.</strong><p>Use os botões de adicionar para começar.</p></div>
+              <div class="planner-empty" id="plannerEmpty"><strong>Qual eletrônico você quer descartar?</strong><p>Use o botão de adicionar ao lado do material para começar sua lista.</p></div>
               <div class="planner-content" id="plannerContent" hidden>
                 <ul class="planner-list" id="myDiscardList"></ul>
                 <div class="planner-stats"><div><strong id="plannerTotal">0</strong><span>itens</span></div><div><strong id="plannerCategories">0</strong><span>categorias</span></div></div>
@@ -225,13 +226,13 @@
             <div class="cassi-hero-copy">
               <span class="mini-label">CONHECIMENTO EM CIRCULAÇÃO</span>
               <h1>Cassi <em>Explica.</em></h1>
-              <p>Informação prática e interativa para proteger seus dados, evitar riscos e escolher o destino certo para cada eletrônico.</p>
+              <p>Antes de descartar um mouse, teste em outra porta USB. Se ele não tiver conserto, procure no mapa um ponto que receba periféricos. Os guias abaixo ajudam com outros aparelhos.</p>
               <div class="cassi-hero-actions"><button id="startLearning" type="button">Começar agora <svg><use href="#i-spark"></use></svg></button><span><i></i> 6 guias · destino certo · quiz interativo</span></div>
             </div>
-            <div class="cassi-stage" aria-label="Cassi, mascote do Cassimiro Circular">
+            <div class="cassi-stage cassi-lesson-pose" aria-label="Cassi, mascote do Cassimiro Circular">
               <span class="cassi-halo" aria-hidden="true"></span>
-              <img src="./assets/cassi-mascote.webp" alt="Cassi, robô feito com componentes eletrônicos reaproveitados" width="760" height="808">
-              <div class="cassi-welcome"><small>OLÁ!</small><strong>Vamos fazer o descarte certo?</strong></div>
+              <img class="cassi-pose" src="./assets/cassi-explica.webp" width="170" height="170" decoding="async" alt="">
+              <div class="cassi-welcome"><small>CASSI EXPLICA</small><strong>Esse mouse parou de funcionar. E agora?</strong></div>
             </div>
           </div>
 
@@ -368,6 +369,6 @@
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <noscript>Ative o JavaScript para visualizar o mapa e navegar pelo aplicativo.</noscript>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
-  <script src="./app.js?v=16.0"></script>
+  <script src="./app.js?v=17.0"></script>
 </body>
 </html>

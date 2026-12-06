@@ -331,3 +331,19 @@ body.dark .home-cassi-card{background:linear-gradient(145deg,#103845,#102a48)!im
 @media(max-width:1250px){.home-quick-actions{grid-template-columns:1fr 1fr}.home-smart-grid{grid-template-columns:1fr 1fr}.home-plan-card{grid-row:span 2}.home-recommend-card{grid-row:auto}.home-install-card{min-height:220px}}
 @media(max-width:820px){.home-command-head{align-items:flex-start;flex-direction:column;gap:8px}.home-command-head p{text-align:left}.home-smart-grid{grid-template-columns:1fr}.home-plan-card,.home-recommend-card{grid-row:auto;min-height:420px}.home-cassi-card{min-height:230px}.home-install-card{min-height:200px}.home-impact-fact{grid-template-columns:auto 1fr}.home-impact-fact a{grid-column:1/3}}
 @media(max-width:560px){.home-quick-actions{grid-template-columns:1fr}.home-quick-actions button{min-height:128px}.home-plan-card,.home-recommend-card{min-height:auto;padding:22px}.home-plan-card h3,.home-recommend-card h3{margin-top:33px}.home-plan-stats{margin-top:35px}.home-card-top{grid-template-columns:44px 1fr}.home-card-top b{grid-column:1/3;width:max-content}.home-cassi-card{grid-template-columns:105px 1fr;padding:16px}.home-cassi-card img{width:105px;height:145px}.home-cassi-card p{min-height:0;font-size:13px}.home-impact-fact{grid-template-columns:1fr}.home-impact-fact a{grid-column:auto}.home-impact-fact>span{font-size:38px}}
+/* CassiExplica: miniaturas no fluxo da página, sem cobrir controles. */
+.cassi-pose{display:block;flex:none;object-fit:contain;border-radius:20%;background:#eeeae9}
+.cassi-greeting,.cassi-heading,.cassi-example{display:flex;align-items:center;gap:.8rem}
+.cassi-greeting img{width:48px;height:48px}
+.cassi-heading{min-width:0}.cassi-heading img,.cassi-example img{width:clamp(3.5rem,8vw,5rem);height:auto}
+.cassi-example{margin:1rem 0;padding:.75rem;border:1px solid var(--line);border-radius:16px}
+.cassi-example p{margin:0}
+.discard-hero-cassi.cassi-organizer,.cassi-stage.cassi-lesson-pose{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:.7rem;min-height:0;padding:.8rem}
+.cassi-organizer img.cassi-pose,.cassi-lesson-pose img.cassi-pose{width:clamp(6.5rem,14vw,10rem);height:auto;filter:none}
+.cassi-organizer>div,.cassi-lesson-pose .cassi-welcome{position:static;max-width:18rem;text-align:center}
+.cassi-lesson-pose .cassi-halo,.cassi-lesson-pose:after{display:none}
+.quiz-feedback.result{grid-template-columns:auto minmax(0,1fr);column-gap:.8rem;align-items:center}
+.quiz-feedback.result img{grid-row:1/3;width:clamp(3rem,10vw,5rem);height:auto}
+.quiz-feedback.result strong,.quiz-feedback.result span{font-size:.9rem}
+#plannerEmpty{min-height:9rem;padding:1rem}
+@media(max-width:560px){.cassi-heading{gap:.55rem}.cassi-heading img{width:3.25rem}.cassi-lesson-pose .cassi-welcome{margin:0}}

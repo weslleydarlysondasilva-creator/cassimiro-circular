@@ -1171,7 +1171,7 @@ function finishQuiz() {
         ? 'Muito bem! Você já conhece os cuidados essenciais.'
       : 'Bom começo! Releia os guias rápidos e tente outra vez.';
   quizFeedback.className = 'quiz-feedback result';
-  quizFeedback.innerHTML = `<strong>${message}</strong><span>${quizScoreValue > previousBest ? 'Novo recorde! ' : ''}Conhecimento também entra em circulação.</span>`;
+  quizFeedback.innerHTML = `<img class="cassi-pose" src="./assets/cassi-comemora.webp" width="80" height="80" decoding="async" alt=""><strong>${message}</strong><span>${quizScoreValue > previousBest ? 'Novo recorde! ' : ''}Conhecimento também entra em circulação.</span>`;
   quizFeedback.hidden = false;
   quizNext.textContent = 'Refazer quiz';
   quizNext.hidden = false;

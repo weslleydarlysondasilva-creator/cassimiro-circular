@@ -1,16 +1,22 @@
-const CACHE = 'cassimiro-circular-v16-atualizacao-automatica';
+const CACHE = 'cassimiro-circular-v17-cassi';
 const APP_SHELL = [
   './',
   './index.html',
-  './styles.css?v=16.0',
-  './app.js?v=16.0',
+  './styles.css?v=17.0',
+  './app.js?v=17.0',
   './manifest.webmanifest',
   './icon.svg',
   './assets/icon-192.png',
   './assets/icon-512.png',
   './assets/apple-touch-icon.png',
   './assets/erefemac-logo.jpeg',
-  './assets/cassi-mascote.webp'
+  './assets/cassi-mascote.webp',
+  './assets/cassi-recebe.webp',
+  './assets/cassi-localiza.webp',
+  './assets/cassi-organiza.webp',
+  './assets/cassi-explica.webp',
+  './assets/cassi-acao.webp',
+  './assets/cassi-comemora.webp'
 ];
 
 self.addEventListener('install', event => {
@@ -24,7 +30,7 @@ self.addEventListener('install', event => {
 self.addEventListener('activate', event => {
   event.waitUntil((async () => {
     const keys = await caches.keys();
-    await Promise.all(keys.filter(key => key !== CACHE).map(key => caches.delete(key)));
+    await Promise.all(keys.filter(key => key.startsWith('cassimiro-circular-') && key !== CACHE).map(key => caches.delete(key)));
     await self.clients.claim();
   })());
 });
