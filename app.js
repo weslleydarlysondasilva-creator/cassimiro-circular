@@ -1215,7 +1215,65 @@ if (!matchMedia('(display-mode: standalone)').matches) {
   installButton.hidden = false;
 }
 
-if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js'));
+if ('serviceWorker' in navigator) {
+  let refreshingForUpdate = false;
+  let controlledPage = Boolean(navigator.serviceWorker.controller);
+  let serviceWorkerRegistration;
+
+  const activateWaitingVersion = registration => {
+    registration.waiting?.postMessage({ type: 'SKIP_WAITING' });
+  };
+
+  const checkForAppUpdate = async () => {
+    if (!serviceWorkerRegistration || !navigator.onLine) return;
+    try {
+      await serviceWorkerRegistration.update();
+      activateWaitingVersion(serviceWorkerRegistration);
+    } catch (error) {
+      console.info('A verificação de atualização será repetida depois.', error);
+    }
+  };
+
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!controlledPage) {
+      controlledPage = true;
+      return;
+    }
+    if (refreshingForUpdate) return;
+    refreshingForUpdate = true;
+    showToast('Nova versão instalada. Atualizando o aplicativo…');
+    window.setTimeout(() => window.location.reload(), 600);
+  });
+
+  window.addEventListener('load', async () => {
+    try {
+      serviceWorkerRegistration = await navigator.serviceWorker.register('./sw.js', {
+        updateViaCache: 'none'
+      });
+
+      activateWaitingVersion(serviceWorkerRegistration);
+
+      serviceWorkerRegistration.addEventListener('updatefound', () => {
+        const installingWorker = serviceWorkerRegistration.installing;
+        installingWorker?.addEventListener('statechange', () => {
+          if (installingWorker.state === 'installed' && navigator.serviceWorker.controller) {
+            activateWaitingVersion(serviceWorkerRegistration);
+          }
+        });
+      });
+
+      await checkForAppUpdate();
+      window.setInterval(checkForAppUpdate, 15 * 60 * 1000);
+    } catch (error) {
+      console.info('O modo offline não pôde ser iniciado agora.', error);
+    }
+  });
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') checkForAppUpdate();
+  });
+  window.addEventListener('online', checkForAppUpdate);
+}
 
 render();
 setRoute(location.hash.slice(1) || 'inicio', false);

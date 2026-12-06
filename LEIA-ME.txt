@@ -88,3 +88,10 @@ CASSI EXPLICA — VERSÃO 9.0
 - A área reúne seis perguntas frequentes e um quiz de mito ou verdade com explicações.
 - Navegação por teclado, estados de foco, modo escuro e layout responsivo foram preservados.
 - O mapa auditado, os endereços revisados e o contador de visitas continuam incluídos.
+
+ATUALIZAÇÃO AUTOMÁTICA — VERSÃO 16.0
+- O aplicativo procura uma nova versão sempre que é aberto.
+- Uma nova verificação acontece ao retornar para a tela, ao recuperar a conexão e a cada 15 minutos.
+- A versão nova assume o controle automaticamente e o app recarrega uma única vez.
+- A página principal e os arquivos essenciais não ficam presos em caches antigos.
+- O funcionamento offline continua disponível com a última versão carregada.
