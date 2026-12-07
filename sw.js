@@ -1,8 +1,10 @@
-const CACHE = 'cassimiro-circular-v17-cassi';
+const CACHE = 'cassimiro-circular-v18-marcas';
 const APP_SHELL = [
   './',
   './index.html',
-  './styles.css?v=17.0',
+  './styles.css?v=18.0',
+  './assets/gre-smsf.webp',
+  './assets/governo-pe.webp',
   './app.js?v=17.0',
   './manifest.webmanifest',
   './icon.svg',
