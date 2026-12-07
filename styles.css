@@ -349,4 +349,14 @@ body.dark .home-cassi-card{background:linear-gradient(145deg,#103845,#102a48)!im
 .quiz-feedback.result img{grid-row:1/3;width:clamp(3rem,10vw,5rem);height:auto}
 .quiz-feedback.result strong,.quiz-feedback.result span{font-size:.9rem}
 #plannerEmpty{min-height:9rem;padding:1rem}
+.team19{margin:2rem 0;padding:clamp(1rem,3vw,2rem);border:1px solid #71989366;border-radius:20px}
+.team19-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:.65rem;margin-top:1rem;align-items:start}
+.team19 details{border:1px solid #71989366;border-radius:14px;padding:.7rem}
+.team19 summary{display:flex;align-items:center;gap:.65rem;cursor:pointer;list-style:none}
+.team19 summary::-webkit-details-marker{display:none}
+.team19 summary::after{content:"+";margin-left:auto}.team19 details[open] summary::after{content:"−"}
+.team19 summary:focus-visible{outline:3px solid #008b91;outline-offset:2px}
+.team19 summary img{width:56px;height:56px;border-radius:50%;object-fit:cover}
+.team19 summary small{display:block;line-height:1.35;margin-top:.2rem}
+.team19 details p{margin:.8rem 0 .2rem;line-height:1.55}
 @media(max-width:560px){.cassi-heading{gap:.55rem}.cassi-heading img{width:3.25rem}.cassi-lesson-pose .cassi-welcome{margin:0}}

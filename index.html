@@ -11,7 +11,7 @@
   <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png">
   <link rel="preconnect" href="https://unpkg.com">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
-  <link rel="stylesheet" href="./styles.css?v=18.0">
+  <link rel="stylesheet" href="./styles.css?v=19.0">
 </head>
 <body>
   <svg class="svg-sprite" aria-hidden="true">
@@ -58,7 +58,7 @@
       </a>
       <nav class="side-nav" aria-label="Áreas do aplicativo">
         <a href="#inicio" data-route="inicio"><svg><use href="#i-home"></use></svg><span>Início</span></a>
-        <a href="#mapa" data-route="mapa"><svg><use href="#i-map"></use></svg><span>Mapa</span><b>7</b></a>
+        <a href="#mapa" data-route="mapa"><svg><use href="#i-map"></use></svg><span>Mapa</span><b>6</b></a>
         <a href="#descarte" data-route="descarte"><svg><use href="#i-box"></use></svg><span>Meu descarte</span></a>
         <a href="#ecoponto" data-route="ecoponto"><svg><use href="#i-recycle"></use></svg><span>Ecoponto</span></a>
         <a href="#aprenda" data-route="aprenda"><svg><use href="#i-learn"></use></svg><span>Aprenda</span></a>
@@ -90,7 +90,7 @@
             <div class="home-hero-copy">
               <span class="mini-label">CASSIMIRO CIRCULAR</span>
               <h1>O futuro não é <em>descartável.</em></h1>
-              <p>Descubra onde entregar seus eletrônicos, aprenda a prepará-los e acompanhe o ecoponto criado pelo 9º Ano B.</p>
+              <p>Descubra onde entregar seus eletrônicos, aprenda a prepará-los e conheça o ecoponto do 9º Ano B, de uso exclusivo da comunidade escolar.</p>
               <div class="hero-actions"><button class="primary-action" data-route="mapa">Encontrar ponto de coleta <svg><use href="#i-arrow"></use></svg></button><button class="ghost-action" data-route="ecoponto">Ver nosso projeto</button></div>
             </div>
             <div class="hero-illustration" aria-label="Ilustração de tecnologia circular">
@@ -107,7 +107,7 @@
             <div class="home-command-head"><div><span>ACESSO RÁPIDO</span><h2 id="homeCommandTitle">O que você deseja fazer?</h2></div><p>Escolha um caminho e continue de onde parou.</p></div>
             <div class="home-quick-actions">
               <button type="button" data-route="descarte"><span><svg><use href="#i-box"></use></svg></span><small>ORGANIZAR</small><strong>Montar meu descarte</strong><em>Crie sua lista de eletrônicos</em></button>
-              <button type="button" data-route="mapa"><span><svg><use href="#i-map"></use></svg></span><small>LOCALIZAR</small><strong>Encontrar um ponto</strong><em>Veja sete opções em Petrolina</em></button>
+              <button type="button" data-route="mapa"><span><svg><use href="#i-map"></use></svg></span><small>LOCALIZAR</small><strong>Encontrar um ponto</strong><em>Veja seis opções em Petrolina</em></button>
               <button type="button" data-route="aprenda"><span><svg><use href="#i-learn"></use></svg></span><small>APRENDER</small><strong>Aprender com o Cassi</strong><em>Guias, perguntas e quiz</em></button>
               <button type="button" data-route="ecoponto"><span><svg><use href="#i-recycle"></use></svg></span><small>CONHECER</small><strong>Ver nosso ecoponto</strong><em>Projeto permanente do 9º B</em></button>
             </div>
@@ -156,7 +156,7 @@
         </section>
 
         <section id="mapa" class="view" data-view="mapa" hidden>
-          <div class="view-header"><div class="cassi-heading"><img class="cassi-pose" src="./assets/cassi-localiza.webp" width="80" height="80" decoding="async" alt=""><div><span class="mini-label">DESCARTE EM PETROLINA</span><h1>Encontre o destino certo.</h1><p>Pesquise, filtre e abra a rota até o ponto mais adequado para o seu material.</p></div></div><button id="nearMe" class="location-action"><svg><use href="#i-location"></use></svg>Mais próximos</button></div>
+          <div class="view-header"><div class="cassi-heading"><img class="cassi-pose" src="./assets/cassi-localiza.webp" width="80" height="80" decoding="async" alt=""><div><span class="mini-label">DESCARTE EM PETROLINA</span><h1>Encontre o destino certo.</h1><p>Consulte os pontos de Petrolina e confirme o recebimento antes de sair. O ecoponto da escola é exclusivo da comunidade escolar e não entra nesta lista.</p></div></div><button id="nearMe" class="location-action"><svg><use href="#i-location"></use></svg>Mais próximos</button></div>
           <div class="map-controls">
             <label class="search-box"><svg><use href="#i-search"></use></svg><input id="searchInput" type="search" placeholder="Buscar local, bairro ou material" aria-label="Buscar ponto de coleta"></label>
             <div class="filters" role="group" aria-label="Filtrar pontos por categoria"><button class="filter active" data-filter="all">Todos</button><button class="filter" data-filter="electronics">Eletrônicos</button><button class="filter" data-filter="mobile">Celulares</button><button class="filter" data-filter="batteries">Pilhas</button><button class="filter" data-filter="lamps">Lâmpadas</button></div>
@@ -166,16 +166,16 @@
             <label class="sort-control"><svg><use href="#i-sort"></use></svg><span><small>ORDENAR PONTOS</small><select id="mapSort" aria-label="Ordenar pontos de coleta"><option value="recommended">Mais recomendados</option><option value="distance">Mais próximos</option><option value="name">Ordem alfabética</option></select></span></label>
             <div class="map-live-status"><span><svg><use href="#i-target"></use></svg></span><div><small>MAPA INTELIGENTE</small><strong id="mapModeLabel">Mostrando todos os pontos</strong></div></div>
           </div>
-          <div class="map-legend"><span><i class="legend-dot verified"></i> Confirmação atual</span><span><i class="legend-dot recent"></i> Ponto público confirmado em 2025</span><span><i class="legend-dot confirm"></i> Registro anterior: confirme</span><span><i class="legend-dot project"></i> Projeto escolar</span></div>
+          <div class="map-legend"><span><i class="legend-dot verified"></i> Confirmação atual</span><span><i class="legend-dot recent"></i> Ponto público confirmado em 2025</span><span><i class="legend-dot confirm"></i> Registro anterior: confirme</span></div>
           <div class="audit-banner"><span>MAPA AUDITADO</span><p>Rotas abertas pelo nome completo e pelo endereço institucional, evitando direcionamentos para coordenadas genéricas.</p></div>
           <div id="locationMessage" class="location-message" hidden></div>
           <aside class="nearest-card" id="nearestCard" hidden aria-live="polite"><span><svg><use href="#i-location"></use></svg></span><div><small>PONTO MAIS PRÓXIMO</small><strong id="nearestName">Localizando…</strong><p id="nearestDetail"></p></div><button type="button" id="nearestRoute"><svg><use href="#i-route"></use></svg> Abrir rota</button></aside>
-          <div class="map-workspace"><div id="map" aria-label="Mapa interativo com pontos de coleta em Petrolina"></div><aside class="results-pane"><div class="results-head"><strong>7 locais pesquisados</strong><small>Revisão territorial · nov/2026</small></div><div id="results" class="results" aria-live="polite"></div></aside></div>
+          <div class="map-workspace"><div id="map" aria-label="Mapa interativo com pontos de coleta em Petrolina"></div><aside class="results-pane"><div class="results-head"><strong>6 locais no mapa público</strong><small>Revisão territorial · nov/2026</small></div><div id="results" class="results" aria-live="polite"></div></aside></div>
           <div class="safe-note"><svg><use href="#i-alert"></use></svg><p><strong>Como interpretar:</strong> o marcador indica o edifício, campus ou acesso ao estabelecimento. O coletor pode ficar em uma área interna. Pontos com selo amarelo possuem registro institucional anterior e devem ser confirmados por telefone.</p></div>
         </section>
 
         <section id="ecoponto" class="view" data-view="ecoponto" hidden>
-          <div class="view-header"><div><span class="mini-label">PRODUTO DO TCF</span><h1>Um projeto simples. Um impacto permanente.</h1><p>Três lixeiras acessíveis, comunicação clara e participação da comunidade.</p></div><span class="class-stamp">9º B<br><small>2026</small></span></div>
+          <div class="view-header"><div><span class="mini-label">PRODUTO DO TCF</span><h1>Um projeto simples. Um impacto permanente.</h1><p>Descarte exclusivo da comunidade escolar da EREFEM Antônio Cassimiro. O ecoponto não recebe entregas do público em geral.</p></div><span class="class-stamp">9º B<br><small>2026</small></span></div>
           <div class="project-layout">
             <div class="ecopoint-display">
               <div class="ecopoint-sign"><span>ECOPONTO ELETRÔNICO</span><strong>CASSIMIRO CIRCULAR</strong></div>
@@ -183,7 +183,7 @@
               <div class="pallet"><i></i><i></i><i></i><i></i></div>
             </div>
             <div class="project-story">
-              <span class="story-label">DO PROTÓTIPO À PERMANÊNCIA</span><h2>Construído para continuar.</h2><p>O ecoponto será apresentado em outubro e permanecerá na escola para receber materiais da comunidade escolar e do entorno.</p>
+              <span class="story-label">DO PROTÓTIPO À PERMANÊNCIA</span><h2>Construído para continuar.</h2><p>O ecoponto foi pensado para permanecer na escola. Quem não faz parte da comunidade escolar pode consultar os pontos de Petrolina na aba Mapa.</p>
               <div class="cassi-example"><img class="cassi-pose" src="./assets/cassi-acao.webp" width="76" height="76" decoding="async" alt=""><p><strong>Cassi em ação</strong><br>Teclado sem uso? O compartimento de periféricos é o lugar dele.</p></div>
               <div class="feature-list"><div><span>01</span><p><strong>Baixo custo</strong>Uso de lixeiras plásticas comuns e base reaproveitada.</p></div><div><span>02</span><p><strong>Fácil compreensão</strong>Cores, ícones e textos identificam cada compartimento.</p></div><div><span>03</span><p><strong>Impacto real</strong>O produto continuará funcionando depois da apresentação.</p></div></div>
             </div>
@@ -277,7 +277,7 @@
               </div>
               <article class="discard-result" id="discardResult" aria-live="polite">
                 <div class="discard-visual"><span id="discardIcon"><svg><use href="#i-cable"></use></svg></span><i></i><b></b></div>
-                <div class="discard-copy"><small id="discardStatus">PODE IR AO ECOPONTO ESCOLAR</small><h3 id="discardTitle">Cabos e carregadores</h3><p id="discardText">Separe os itens, mantenha-os secos e entregue sem desmontar. Confirme se o ecoponto está recebendo materiais no dia.</p><div class="discard-tags" id="discardTags"><span>Separar</span><span>Manter seco</span><span>Não desmontar</span></div><button type="button" data-route="mapa" id="discardAction"><svg><use href="#i-route"></use></svg> Ver pontos no mapa</button></div>
+                <div class="discard-copy"><small id="discardStatus">NA ESCOLA: SOMENTE COMUNIDADE ESCOLAR</small><h3 id="discardTitle">Cabos e carregadores</h3><p id="discardText">Separe os itens, mantenha-os secos e entregue sem desmontar. Confirme se o ecoponto está recebendo materiais no dia.</p><div class="discard-tags" id="discardTags"><span>Separar</span><span>Manter seco</span><span>Não desmontar</span></div><button type="button" data-route="mapa" id="discardAction"><svg><use href="#i-route"></use></svg> Ver pontos no mapa</button></div>
               </article>
             </div>
           </section>
@@ -292,12 +292,20 @@
             </div>
           </section>
 
+          <section class="team19" aria-labelledby="team19-title"><span class="mini-label">QUEM FAZ O CASSIMIRO CIRCULAR</span><h2 id="team19-title">Por trás do ecoponto</h2><p>Toque em um nome para conhecer quem participou do projeto.</p><div class="team19-grid">
+            <details><summary><img src="./assets/equipe-alice.webp" width="56" height="56" loading="lazy" alt=""><span><strong>Alice Rodrigues da Silva</strong><small>Integração dos conteúdos</small></span></summary><p>Sou musicista, gosto de tocar instrumentos e de descobrir coisas novas no universo da música.</p></details>
+            <details><summary><img src="./assets/equipe-ada.webp" width="56" height="56" loading="lazy" alt=""><span><strong>Ada Stephanne</strong><small>Confecção do ecoponto e artes</small></span></summary><p>Gosto de tocar violão e de ler histórias reais. Os acontecimentos históricos me fazem pensar sobre o passado e o presente.</p></details>
+            <details><summary><img src="./assets/equipe-emilly.webp" width="56" height="56" loading="lazy" alt=""><span><strong>Emilly Raiane de Souza Brito</strong><small>Estética do projeto</small></span></summary><p>Gosto de dançar e adoro viver experiências novas.</p></details>
+            <details><summary><img src="./assets/equipe-vitoria.webp" width="56" height="56" loading="lazy" alt=""><span><strong>Vitória Evelin de S. Santos</strong><small>Estruturação e escolha do ecoponto</small></span></summary><p>Gosto de aprender sobre beleza e moda. Também adoro ouvir música e dançar.</p></details>
+            <details><summary><img src="./assets/equipe-weslley.webp" width="56" height="56" loading="lazy" alt=""><span><strong>Weslley Darlyson da Silva</strong><small>Orientação do TCF · Iniciação Científica</small></span></summary><p>Sou professor da rede estadual de Pernambuco, licenciado em Ciências da Natureza, mestre em Dinâmicas de Desenvolvimento do Semiárido e doutorando em Ciências da Saúde e Biológicas pela Univasf. Gosto de musculação e muay thai. Na cultura geek, meus favoritos incluem Harry Potter, Jogos Vorazes, Sobrenatural e Game of Thrones.</p></details>
+          </div></section>
           <section class="cassi-faq" aria-labelledby="faqTitle">
             <div class="learn-section-head"><div><span>04 · PERGUNTAS FREQUENTES</span><h2 id="faqTitle">Pergunte ao Cassi.</h2></div><p>Pesquise ou toque em uma pergunta para encontrar a resposta.</p></div>
-            <label class="faq-search"><svg><use href="#i-search"></use></svg><input id="faqSearch" type="search" placeholder="Pesquisar: bateria, celular, dados..." autocomplete="off"><span id="faqCount">8 respostas</span></label>
+            <label class="faq-search"><svg><use href="#i-search"></use></svg><input id="faqSearch" type="search" placeholder="Pesquisar: bateria, celular, dados..." autocomplete="off"><span id="faqCount">9 respostas</span></label>
             <div class="faq-layout">
               <aside class="faq-cassi-card"><img src="./assets/cassi-mascote.webp" alt="Cassi respondendo perguntas sobre lixo eletrônico" width="760" height="808"><div><small>POSSO AJUDAR?</small><strong>Toque em uma pergunta para ver a resposta.</strong></div></aside>
               <div class="cassi-faq-list">
+                <details><summary>Quem pode descartar no ecoponto da escola?<span>+</span></summary><p>Somente a comunidade escolar da EREFEM Antônio Cassimiro. O aplicativo é aberto a todos: quem não pertence à escola pode consultar os pontos da aba Mapa.</p></details>
                 <details open><summary>O que é lixo eletrônico?<span>+</span></summary><p>É todo equipamento elétrico ou eletrônico descartado, incluindo aparelhos, peças, cabos, carregadores e acessórios.</p></details>
                 <details><summary>Posso jogar um aparelho quebrado no lixo comum?<span>+</span></summary><p>Não. Mesmo quebrado, ele pode conter materiais reaproveitáveis e componentes que precisam de destinação adequada.</p></details>
                 <details><summary>O ecoponto escolar recebe televisores?<span>+</span></summary><p>Não. O Cassimiro Circular foi planejado para cabos, carregadores, periféricos e pequenos eletrônicos. Consulte o mapa para itens maiores.</p></details>
@@ -338,7 +346,7 @@
               <small>PROFESSOR ORIENTADOR</small>
               <h2>Weslley Darlyson da Silva</h2>
               <p>Professor efetivo da Secretaria de Educação do Estado de Pernambuco e coordenador das Atividades de TCF, sob a responsabilidade da disciplina Iniciação Científica.</p>
-              <div class="credentials"><span>Licenciado em Ciências da Natureza <b>UNIVASF</b></span><span>Mestre em Dinâmicas de Desenvolvimento do Semiárido <b>UNIVASF</b></span></div>
+              <div class="credentials"><span>Licenciado em Ciências da Natureza <b>UNIVASF</b></span><span>Mestre em Dinâmicas de Desenvolvimento do Semiárido <b>UNIVASF</b></span><span>Doutorando em Ciências da Saúde e Biológicas <b>UNIVASF</b></span></div>
             </article>
             <article class="person-card students">
               <span class="person-icon"><svg><use href="#i-users"></use></svg></span>
@@ -346,14 +354,15 @@
               <h2>Autoria estudantil</h2>
               <p>Seis estudantes responsáveis pela pesquisa, desenvolvimento, comunicação e mobilização do projeto.</p>
               <ul class="student-list">
-                <li><span>AS</span><strong>Ada Stephanie da C. Costa</strong></li>
+                <li><span>AS</span><strong>Ada Stephanne</strong></li>
                 <li><span>ES</span><strong>Elizeu Santos Barros</strong></li>
-                <li><span>VE</span><strong>Vitoria Evelin de S. Santos</strong></li>
+                <li><span>VE</span><strong>Vitória Evelin de S. Santos</strong></li>
                 <li><span>AV</span><strong>Ana Victoria M. de Souza</strong></li>
                 <li><span>ER</span><strong>Emilly Raiane de Souza Brito</strong></li>
                 <li><span>AR</span><strong>Alice Rodrigues da Silva</strong></li>
               </ul>
             </article>
+            <article class="person-card"><small>GESTÃO ESCOLAR</small><h2>Equipe gestora</h2><p><strong>Eliane Tavares de Oliveira</strong><br>Gestora</p><p><strong>Solange Maria da Silva Duarte</strong><br>Assistente de Gestão</p><p><strong>Jaqueline da Anunciação</strong><br>Educadora de Apoio · Coordenação Pedagógica</p></article>
             <article class="mission-card"><span>02</span><small>NOSSA MISSÃO</small><h2>Transformar informação em atitude.</h2><p>Conectar escola e comunidade para reduzir o descarte inadequado e ampliar a responsabilidade ambiental.</p></article>
           </div>
           <div class="sources"><div><strong>Fontes e transparência</strong><p>Endereços, rotas, materiais e datas de confirmação foram revistos em novembro de 2026. A FACAPE foi reposicionada no ponto exato do Campus Universitário da Vila Eduardo e o River Shopping foi reinserido após confirmação no site oficial.</p></div><div><a href="https://saladeimprensa.correios.com.br/arquivos/14573" target="_blank" rel="noopener">Correios ↗</a><a href="https://portal.mppe.mp.br/w/mppe-e-prefeitura-celebram-inauguracao-de-pontos-de-entrega-voluntaria-para-coleta-de-residuos-solidos" target="_blank" rel="noopener">MPPE ↗</a><a href="https://sistema.gmclog.com.br/info/green?search_state=PE" target="_blank" rel="noopener">Green Eletron ↗</a><a href="https://www.rivershopping.com.br/o-shopping/servi%C3%A7os/" target="_blank" rel="noopener">River Shopping ↗</a><a href="https://facespe.edu.br/contatos/" target="_blank" rel="noopener">FACESP ↗</a></div></div>
@@ -374,6 +383,6 @@
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <noscript>Ative o JavaScript para visualizar o mapa e navegar pelo aplicativo.</noscript>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
-  <script src="./app.js?v=17.0"></script>
+  <script src="./app.js?v=19.0"></script>
 </body>
 </html>

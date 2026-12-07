@@ -1,24 +1,5 @@
 const points = [
   {
-    id: 'cassimiro-facesp',
-    name: 'Ecoponto Cassimiro Circular — FACESP',
-    address: 'Rua Matias de Albuquerque, 123 — Gercino Coelho — CEP 56306-220',
-    lat: -9.390237,
-    lng: -40.511263,
-    categories: ['electronics', 'mobile'],
-    accepts: 'Cabos e carregadores, periféricos e pequenos equipamentos eletrônicos.',
-    hours: 'Atendimento conforme organização da escola',
-    status: 'Projeto escolar — confirme antes da entrega',
-    verification: 'Projeto escolar em implantação no endereço atual da escola',
-    confidence: 'project',
-    precision: 'building',
-    featured: true,
-    source: 'FACESP — página oficial de contatos',
-    sourceUrl: 'https://facespe.edu.br/contatos/',
-    routeQuery: 'FACESP Faculdade de Educação Superior de Pernambuco, Rua Matias de Albuquerque 123, Gercino Coelho, Petrolina PE 56306-220',
-    note: 'Este é o ecoponto do TCF. A entrega será liberada conforme a organização da escola.'
-  },
-  {
     id: 'josepha',
     name: 'Parque Municipal Josepha Coelho',
     address: 'Acesso pela Rua Adelina Santana — Maria Auxiliadora',
@@ -640,7 +621,7 @@ const cassiLessons = {
       'Itens limpos, secos e sem vazamento.'
     ],
     note: 'Pilhas, lâmpadas, baterias danificadas e aparelhos grandes devem seguir para pontos específicos do mapa.',
-    tip: 'O ecoponto escolar está em implantação. Confirme a liberação antes de levar qualquer material.'
+    tip: 'O ecoponto escolar está em implantação. O uso é exclusivo da comunidade escolar. Confirme a liberação antes da entrega.'
   },
   reutilizar: {
     number: '05',
@@ -726,12 +707,12 @@ document.querySelectorAll('.cassi-faq-list details').forEach(detail => {
 
 const discardGuide = {
   cabos: {
-    icon: 'i-cable', status: 'PODE IR AO ECOPONTO ESCOLAR', title: 'Cabos e carregadores',
+    icon: 'i-cable', status: 'NA ESCOLA: SOMENTE COMUNIDADE ESCOLAR', title: 'Cabos e carregadores',
     text: 'Separe os itens, mantenha-os secos e entregue sem desmontar. Confirme se o ecoponto está recebendo materiais no dia.',
     tags: ['Separar', 'Manter seco', 'Não desmontar'], tone: 'safe'
   },
   celular: {
-    icon: 'i-phone', status: 'PODE IR AO ECOPONTO ESCOLAR', title: 'Celular ou tablet',
+    icon: 'i-phone', status: 'NA ESCOLA: SOMENTE COMUNIDADE ESCOLAR', title: 'Celular ou tablet',
     text: 'Faça backup, saia das contas, restaure o aparelho e retire chips e cartões. Se não ligar, avise no momento da entrega.',
     tags: ['Fazer backup', 'Apagar dados', 'Retirar chips'], tone: 'safe'
   },

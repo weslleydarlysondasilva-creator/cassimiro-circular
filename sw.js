@@ -1,11 +1,16 @@
-const CACHE = 'cassimiro-circular-v18-marcas';
+const CACHE = 'cassimiro-circular-v19-equipe';
 const APP_SHELL = [
   './',
   './index.html',
-  './styles.css?v=18.0',
+  './styles.css?v=19.0',
   './assets/gre-smsf.webp',
+  './assets/equipe-alice.webp',
+  './assets/equipe-ada.webp',
+  './assets/equipe-emilly.webp',
+  './assets/equipe-vitoria.webp',
+  './assets/equipe-weslley.webp',
   './assets/governo-pe.webp',
-  './app.js?v=17.0',
+  './app.js?v=19.0',
   './manifest.webmanifest',
   './icon.svg',
   './assets/icon-192.png',
